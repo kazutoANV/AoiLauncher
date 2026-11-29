@@ -1,13 +1,6 @@
 package uz.yunka.aoilauncher.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -24,9 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uz.yunka.aoilauncher.ui.AppState
 
 @Composable
-fun HomeScreen(playerName: String, onLaunch: () -> Unit) {
+fun HomeScreen(state: AppState, onLaunch: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,7 +29,7 @@ fun HomeScreen(playerName: String, onLaunch: () -> Unit) {
     ) {
         Column {
             Text(
-                text = "Salom, $playerName",
+                text = "Salom, ${state.playerName}",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onBackground
@@ -50,7 +44,7 @@ fun HomeScreen(playerName: String, onLaunch: () -> Unit) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(260.dp),
+                .height(220.dp),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
@@ -62,13 +56,13 @@ fun HomeScreen(playerName: String, onLaunch: () -> Unit) {
             ) {
                 Column {
                     Text(
-                        text = "Oxirgi versiya",
+                        text = "Tanlangan versiya",
                         fontSize = 13.sp,
                         color = Color.White.copy(alpha = 0.8f)
                     )
                     Text(
-                        text = "1.21.1 · Fabric",
-                        fontSize = 24.sp,
+                        text = state.versionNames[state.selectedVersion],
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.White
                     )
@@ -98,12 +92,12 @@ fun HomeScreen(playerName: String, onLaunch: () -> Unit) {
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
-                    text = "Oxirgi o'yin",
+                    text = "Faol modlar",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Survival dunyosi · 2 soat oldin",
+                    text = "${state.modOn.count { it }} ta mod yoqilgan",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 )

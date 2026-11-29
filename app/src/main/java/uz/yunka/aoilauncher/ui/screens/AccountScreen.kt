@@ -1,15 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -25,9 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uz.yunka.aoilauncher.ui.AppState
 
 @Composable
-fun AccountScreen(playerName: String, onNameChange: (String) -> Unit) {
+fun AccountScreen(state: AppState, notify: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,14 +28,6 @@ fun AccountScreen(playerName: String, onNameChange: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Akkaunt",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.fillMaxWidth()
-        )
-
         Box(
             modifier = Modifier
                 .padding(top = 12.dp)
@@ -52,14 +37,14 @@ fun AccountScreen(playerName: String, onNameChange: (String) -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = playerName.take(1).uppercase(),
+                text = state.playerName.take(1).uppercase(),
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.White
             )
         }
 
-        Text(text = playerName, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+        Text(text = state.playerName, fontSize = 18.sp, fontWeight = FontWeight.Medium)
         Text(
             text = "Offline akkaunt",
             fontSize = 13.sp,
@@ -69,8 +54,8 @@ fun AccountScreen(playerName: String, onNameChange: (String) -> Unit) {
         Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
-            value = playerName,
-            onValueChange = onNameChange,
+            value = state.playerName,
+            onValueChange = { state.setName(it) },
             label = { Text("O'yinchi nomi") },
             singleLine = true,
             shape = RoundedCornerShape(18.dp),
@@ -78,7 +63,7 @@ fun AccountScreen(playerName: String, onNameChange: (String) -> Unit) {
         )
 
         Button(
-            onClick = { },
+            onClick = { notify("Microsoft bilan kirish keyingi bosqichda ulanadi") },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
@@ -88,7 +73,10 @@ fun AccountScreen(playerName: String, onNameChange: (String) -> Unit) {
         }
 
         OutlinedButton(
-            onClick = { },
+            onClick = {
+                state.setName("Mehmon")
+                notify("Akkauntdan chiqildi")
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),

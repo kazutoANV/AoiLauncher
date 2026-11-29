@@ -12,13 +12,26 @@ android {
         applicationId = "uz.yunka.aoilauncher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
+    }
+
+    signingConfigs {
+        create("aoi") {
+            storeFile = file("aoi.jks")
+            storePassword = "aoilauncher"
+            keyAlias = "aoi"
+            keyPassword = "aoilauncher"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("aoi")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("aoi")
         }
     }
 

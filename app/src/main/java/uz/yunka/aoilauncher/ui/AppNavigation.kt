@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,8 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
@@ -92,11 +95,14 @@ private val drawerItems = listOf(
 )
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(state: AppState) {
     var current by remember { mutableStateOf(Destination.HOME) }
-    var playerName by remember { mutableStateOf("Yunka") }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val notify: (String) -> Unit = { msg ->
+        scope.launch { snackbar.showSnackbar(msg) }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -142,7 +148,7 @@ fun AppNavigation() {
                     modifier = Modifier.fillMaxSize()
                 ) { dest ->
                     Box(modifier = Modifier.fillMaxSize().padding(bottom = 96.dp)) {
-                        ScreenFor(dest, playerName) { playerName = it }
+                        ScreenFor(dest, state, notify)
                     }
                 }
 
@@ -153,20 +159,32 @@ fun AppNavigation() {
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 4.dp)
                 )
+
+                SnackbarHost(
+                    hostState = snackbar,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 104.dp)
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ScreenFor(dest: Destination, playerName: String, onNameChange: (String) -> Unit) {
+private fun ScreenFor(dest: Destination, state: AppState, notify: (String) -> Unit) {
     when (dest) {
-        Destination.HOME -> HomeScreen(playerName = playerName, onLaunch = { })
-        Destination.VERSIONS -> VersionsScreen()
-        Destination.MODS -> ModsScreen()
-        Destination.ACCOUNT -> AccountScreen(playerName = playerName, onNameChange = onNameChange)
-        Destination.SETTINGS -> SettingsScreen()
-        Destination.PROFILES -> ProfilesScreen()
+        Destination.HOME -> HomeScreen(
+            state = state,
+            onLaunch = {
+                notify("Ishga tushirish keyingi bosqichda ulanadi. Hozir bo'limlar ishlaydi.")
+            }
+        )
+        Destination.VERSIONS -> VersionsScreen(state)
+        Destination.MODS -> ModsScreen(state, notify)
+        Destination.ACCOUNT -> AccountScreen(state, notify)
+        Destination.SETTINGS -> SettingsScreen(state, notify)
+        Destination.PROFILES -> ProfilesScreen(state, notify)
         Destination.ABOUT -> AboutScreen()
     }
 }
@@ -273,7 +291,12 @@ private fun NavItem(
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(imageVector = dest.icon, contentDescription = dest.title, tint = fg)
+        Icon(
+            imageVector = dest.icon,
+            contentDescription = dest.title,
+            tint = fg,
+            modifier = Modifier.size(22.dp)
+        )
         Text(
             text = dest.title,
             fontSize = 11.sp,

@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import uz.yunka.aoilauncher.ui.AppNavigation
+import uz.yunka.aoilauncher.ui.AppState
 import uz.yunka.aoilauncher.ui.SplashScreen
 import uz.yunka.aoilauncher.ui.theme.AoiTheme
 
@@ -17,21 +18,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val state = AppState(this)
         setContent {
-            AoiTheme {
-                AppRoot()
+            AoiTheme(darkTheme = state.darkMode) {
+                AppRoot(state)
             }
         }
     }
 }
 
 @Composable
-fun AppRoot() {
+fun AppRoot(state: AppState) {
     var showSplash by remember { mutableStateOf(true) }
 
     if (showSplash) {
         SplashScreen(onFinished = { showSplash = false })
     } else {
-        AppNavigation()
+        AppNavigation(state)
     }
 }

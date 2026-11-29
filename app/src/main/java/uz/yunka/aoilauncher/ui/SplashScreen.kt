@@ -36,7 +36,6 @@ import kotlinx.coroutines.delay
 
 private val PaleBg = Color(0xFFFFF7FB)
 private val TileBg = Color(0xFFF3FBF8)
-private val PillMint = Color(0xFF9FE1CB)
 private val CubeTop = Color(0xFF1D9E75)
 private val CubeLeft = Color(0xFF0F6E56)
 private val CubeRight = Color(0xFF5DCAA5)
@@ -103,7 +102,7 @@ private fun DrawScope.drawCubeLogo() {
             close()
         }
         drawPath(path, color)
-        drawPath(path, color, style = Stroke(width = 8f * s, join = StrokeJoin.Round))
+        drawPath(path, color, style = Stroke(width = 4f * s, join = StrokeJoin.Round))
     }
 
     drawRoundRect(
@@ -112,18 +111,7 @@ private fun DrawScope.drawCubeLogo() {
         cornerRadius = CornerRadius(32f * s)
     )
 
-    drawRoundRect(
-        color = PillMint,
-        topLeft = p(14f, 44f),
-        size = Size(92f * s, 32f * s),
-        cornerRadius = CornerRadius(16f * s)
-    )
-
-    withTransform({
-        rotate(degrees = -18f, pivot = p(60f, 60f))
-    }) {
-        face(listOf(p(60f, 36f), p(80f, 48f), p(60f, 60f), p(40f, 48f)), CubeTop)
-        face(listOf(p(40f, 48f), p(60f, 60f), p(60f, 82f), p(40f, 70f)), CubeLeft)
-        face(listOf(p(60f, 60f), p(80f, 48f), p(80f, 70f), p(60f, 82f)), CubeRight)
-    }
+    face(listOf(p(60f, 34f), p(84f, 48f), p(60f, 62f), p(36f, 48f)), CubeTop)
+    face(listOf(p(36f, 48f), p(60f, 62f), p(60f, 86f), p(36f, 72f)), CubeLeft)
+    face(listOf(p(60f, 62f), p(84f, 48f), p(84f, 72f), p(60f, 86f)), CubeRight)
 }

@@ -1,12 +1,6 @@
 package uz.yunka.aoilauncher.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -15,23 +9,15 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uz.yunka.aoilauncher.ui.AppState
 
 @Composable
-fun SettingsScreen() {
-    var ramGb by remember { mutableStateOf(4f) }
-    var darkMode by remember { mutableStateOf(false) }
-    var vibrate by remember { mutableStateOf(true) }
-    var autoUpdate by remember { mutableStateOf(false) }
-
+fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -51,11 +37,11 @@ fun SettingsScreen() {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(text = "Xotira (RAM)", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text(text = "${ramGb.toInt()} GB", fontSize = 15.sp)
+                Text(text = "${state.ramGb.toInt()} GB", fontSize = 15.sp)
             }
             Slider(
-                value = ramGb,
-                onValueChange = { ramGb = it },
+                value = state.ramGb,
+                onValueChange = { state.setRam(it) },
                 valueRange = 2f..8f,
                 steps = 5
             )
@@ -65,8 +51,8 @@ fun SettingsScreen() {
             SwitchRow(
                 title = "Qorong'i rejim",
                 subtitle = "Ilova ko'rinishi",
-                checked = darkMode,
-                onChange = { darkMode = it }
+                checked = state.darkMode,
+                onChange = { state.setDark(it) }
             )
         }
 
@@ -74,8 +60,8 @@ fun SettingsScreen() {
             SwitchRow(
                 title = "Tebranish",
                 subtitle = "Tugmalar bosilganda",
-                checked = vibrate,
-                onChange = { vibrate = it }
+                checked = state.vibrate,
+                onChange = { state.setVibrate(it) }
             )
         }
 
@@ -83,8 +69,11 @@ fun SettingsScreen() {
             SwitchRow(
                 title = "Avto-yangilash",
                 subtitle = "Modlarni fonda yangilash",
-                checked = autoUpdate,
-                onChange = { autoUpdate = it }
+                checked = state.autoUpdate,
+                onChange = {
+                    state.setAutoUpdate(it)
+                    notify(if (it) "Avto-yangilash yoqildi" else "Avto-yangilash o'chirildi")
+                }
             )
         }
     }
