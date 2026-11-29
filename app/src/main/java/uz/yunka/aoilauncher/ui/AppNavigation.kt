@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
@@ -81,6 +82,7 @@ import uz.yunka.aoilauncher.ui.screens.GameSettingsScreen
 import uz.yunka.aoilauncher.ui.screens.AccountScreen
 import uz.yunka.aoilauncher.ui.screens.CategoryScreen
 import uz.yunka.aoilauncher.ui.screens.HomeScreen
+import uz.yunka.aoilauncher.ui.screens.LauncherSettingsScreen
 import uz.yunka.aoilauncher.ui.screens.ModsScreen
 import uz.yunka.aoilauncher.ui.screens.ProfilesScreen
 import uz.yunka.aoilauncher.ui.screens.RendererScreen
@@ -105,6 +107,7 @@ enum class Destination(val title: String, val icon: ImageVector) {
     GAMEPAD("Gamepad", Icons.Rounded.SportsEsports),
     GAME_SETTINGS("O'yin sozlamalari", Icons.Rounded.Settings),
     RENDERER("Renderer", Icons.Rounded.Tv),
+    LAUNCHER("Launcher sozlamalari", Icons.Rounded.Apps),
     ABOUT("Haqida", Icons.Rounded.Info)
 }
 
@@ -127,6 +130,7 @@ private val drawerItems = listOf(
     Destination.GAMEPAD,
     Destination.GAME_SETTINGS,
     Destination.RENDERER,
+    Destination.LAUNCHER,
     Destination.SETTINGS,
     Destination.ABOUT
 )
@@ -187,7 +191,7 @@ fun AppNavigation(state: AppState) {
                     modifier = Modifier.fillMaxSize()
                 ) { dest ->
                     Box(modifier = Modifier.fillMaxSize().padding(bottom = 96.dp)) {
-                        ScreenFor(dest, state, notify)
+                        ScreenFor(dest, state, notify, { current = it })
                     }
                 }
 
@@ -211,13 +215,20 @@ fun AppNavigation(state: AppState) {
 }
 
 @Composable
-private fun ScreenFor(dest: Destination, state: AppState, notify: (String) -> Unit) {
+private fun ScreenFor(
+    dest: Destination,
+    state: AppState,
+    notify: (String) -> Unit,
+    onNavigate: (Destination) -> Unit
+) {
     when (dest) {
         Destination.HOME -> HomeScreen(
             state = state,
             onLaunch = {
                 notify("Ishga tushirish keyingi bosqichda ulanadi. Hozir bo'limlar ishlaydi.")
-            }
+            },
+            onNavigate = onNavigate,
+            notify = notify
         )
         Destination.VERSIONS -> VersionsScreen(state)
         Destination.MODS -> ModsScreen(state, notify)
@@ -249,6 +260,7 @@ private fun ScreenFor(dest: Destination, state: AppState, notify: (String) -> Un
         Destination.GAMEPAD -> GamepadScreen(state)
         Destination.GAME_SETTINGS -> GameSettingsScreen(state)
         Destination.RENDERER -> RendererScreen(state)
+        Destination.LAUNCHER -> LauncherSettingsScreen(state)
         Destination.ABOUT -> AboutScreen()
     }
 }

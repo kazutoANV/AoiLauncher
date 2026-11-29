@@ -24,12 +24,6 @@ fun VersionsScreen(state: AppState) {
             .padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Versiyalar",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),

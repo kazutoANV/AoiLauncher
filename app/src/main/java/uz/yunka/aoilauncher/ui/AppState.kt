@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
+data class Account(val name: String, val type: String)
+data class Profile(val name: String, val version: Int)
+
 class AppState(context: Context) {
     private val prefs = context.getSharedPreferences("aoi_launcher", Context.MODE_PRIVATE)
 
@@ -17,8 +20,16 @@ class AppState(context: Context) {
     )
     val modNames = listOf("Sodium", "Lithium", "Iris", "Jade", "Mod Menu", "Xaero Map")
 
-    var playerName by mutableStateOf(prefs.getString("name", "Yunka") ?: "Yunka")
+    val accounts = mutableStateListOf<Account>()
+    var selectedAccount by mutableStateOf(prefs.getInt("sel_account", 0))
         private set
+    val playerName: String
+        get() = accounts.getOrNull(selectedAccount)?.name ?: "Mehmon"
+
+    val profiles = mutableStateListOf<Profile>()
+    var selectedProfile by mutableStateOf(prefs.getInt("sel_profile", 0))
+        private set
+
     var selectedVersion by mutableStateOf(prefs.getInt("version", 0))
         private set
     var darkMode by mutableStateOf(prefs.getBoolean("dark", false))
@@ -31,7 +42,6 @@ class AppState(context: Context) {
         private set
     var palette by mutableStateOf(prefs.getInt("palette", 0))
         private set
-
     var mouseSensitivity by mutableStateOf(prefs.getInt("mouse_sens", 100))
         private set
     var virtualMouseSize by mutableStateOf(prefs.getInt("vmouse_size", 14))
@@ -48,27 +58,124 @@ class AppState(context: Context) {
         private set
     var jvmArgs by mutableStateOf(prefs.getString("jvm_args", "") ?: "")
         private set
+    var resolutionScale by mutableStateOf(prefs.getInt("res_scale", 100))
+        private set
+    var gameFullscreen by mutableStateOf(prefs.getBoolean("game_fullscreen", true))
+        private set
+    var sustainedPerformance by mutableStateOf(prefs.getBoolean("sustained", false))
+        private set
+    var maxRefreshRate by mutableStateOf(prefs.getBoolean("max_refresh", true))
+        private set
+    var useVulkanGraphics by mutableStateOf(prefs.getBoolean("vulkan_api", false))
+        private set
+    var animationSpeed by mutableStateOf(prefs.getFloat("anim_speed", 1f))
+        private set
+    var pageTransition by mutableStateOf(prefs.getBoolean("page_transition", true))
+        private set
+    var blurDp by mutableStateOf(prefs.getInt("blur_dp", 0))
+        private set
+    var backgroundOpacity by mutableStateOf(prefs.getInt("bg_opacity", 20))
+        private set
+    var videoVolume by mutableStateOf(prefs.getInt("video_volume", 100))
+        private set
+    var logRetentionDays by mutableStateOf(prefs.getInt("log_days", 7))
+        private set
+    var easterEggs by mutableStateOf(prefs.getBoolean("easter", true))
+        private set
+    var uiFullscreen by mutableStateOf(prefs.getBoolean("ui_fullscreen", true))
+        private set
 
     val modOn = mutableStateListOf<Boolean>()
-    val profiles = mutableStateListOf<String>()
 
     init {
-        val saved = prefs.getString("mods", null)?.split(",")
+        val savedMods = prefs.getString("mods", null)?.split(",")
         modNames.forEachIndexed { i, _ ->
-            val v = saved?.getOrNull(i)
+            val v = savedMods?.getOrNull(i)
             modOn.add(if (v != null) v == "1" else i == 0 || i == 1 || i == 4)
         }
-        profiles.addAll((prefs.getString("profiles", "Asosiy") ?: "Asosiy").split("|"))
+
+        val savedAccounts = prefs.getString("accounts", null)
+        if (savedAccounts.isNullOrEmpty()) {
+            accounts.add(Account("Yunka", "Offline"))
+        } else {
+            savedAccounts.split("|").forEach { part ->
+                val pieces = part.split(":")
+                if (pieces.size >= 2) accounts.add(Account(pieces.dropLast(1).joinToString(":"), pieces.last()))
+            }
+        }
+
+        val savedProfiles = prefs.getString("profiles", null)
+        if (savedProfiles.isNullOrEmpty()) {
+            profiles.add(Profile("Asosiy", 0))
+        } else {
+            savedProfiles.split("|").forEach { part ->
+                val pieces = part.split(":")
+                if (pieces.size >= 2) {
+                    profiles.add(Profile(pieces.dropLast(1).joinToString(":"), pieces.last().toIntOrNull() ?: 0))
+                }
+            }
+        }
     }
 
-    fun updateName(v: String) {
-        playerName = v
-        prefs.edit().putString("name", v).apply()
+    private fun saveAccounts() {
+        prefs.edit().putString("accounts", accounts.joinToString("|") { "${it.name}:${it.type}" }).apply()
     }
 
-    fun updateVersion(i: Int) {
-        selectedVersion = i
-        prefs.edit().putInt("version", i).apply()
+    private fun saveProfiles() {
+        prefs.edit().putString("profiles", profiles.joinToString("|") { "${it.name}:${it.version}" }).apply()
+    }
+
+    /** Qaytaradi: null bo'lsa muvaffaqiyat, aks holda xato matni. */
+    fun addOfflineAccount(raw: String): String? {
+        val n = raw.trim()
+        if (n.isEmpty()) return "Foydalanuvchi nomi kerak"
+        if (n.length !in 3..16) return "3 dan 16 gacha belgi bo'lsin"
+        if (!n.matches(Regex("[A-Za-z0-9_]+"))) return "Faqat lotin harf, raqam va _ ishlating"
+        if (accounts.any { it.name.equals(n, ignoreCase = true) }) return "Bu nom allaqachon bor"
+        accounts.add(Account(n, "Offline"))
+        saveAccounts()
+        return null
+    }
+
+    fun selectAccount(i: Int) {
+        if (i !in accounts.indices) return
+        selectedAccount = i
+        prefs.edit().putInt("sel_account", i).apply()
+    }
+
+    fun removeAccount(i: Int) {
+        if (accounts.size <= 1 || i !in accounts.indices) return
+        accounts.removeAt(i)
+        saveAccounts()
+        if (selectedAccount >= accounts.size || selectedAccount == i) selectAccount(0)
+    }
+
+    fun addProfile(raw: String, version: Int): String? {
+        val n = raw.trim().replace('|', ' ').replace(':', ' ')
+        if (n.isEmpty()) return "Profil nomi kerak"
+        if (profiles.any { it.name.equals(n, ignoreCase = true) }) return "Bu nom allaqachon bor"
+        profiles.add(Profile(n, version))
+        saveProfiles()
+        return null
+    }
+
+    fun selectProfile(i: Int) {
+        if (i !in profiles.indices) return
+        selectedProfile = i
+        prefs.edit().putInt("sel_profile", i).apply()
+        updateVersion(profiles[i].version)
+    }
+
+    fun removeProfile(i: Int) {
+        if (profiles.size <= 1 || i !in profiles.indices) return
+        profiles.removeAt(i)
+        saveProfiles()
+        if (selectedProfile >= profiles.size || selectedProfile == i) selectProfile(0)
+    }
+
+    fun updateVersion(v: Int) {
+        selectedVersion = v
+        prefs.edit().putInt("version", v).apply()
     }
 
     fun updateDark(v: Boolean) {
@@ -99,11 +206,6 @@ class AppState(context: Context) {
     fun updateMod(i: Int, v: Boolean) {
         modOn[i] = v
         prefs.edit().putString("mods", modOn.joinToString(",") { if (it) "1" else "0" }).apply()
-    }
-
-    fun addProfile(name: String) {
-        profiles.add(name)
-        prefs.edit().putString("profiles", profiles.joinToString("|")).apply()
     }
 
     fun updateMouseSensitivity(v: Int) {
@@ -146,17 +248,6 @@ class AppState(context: Context) {
         prefs.edit().putString("jvm_args", v).apply()
     }
 
-    var resolutionScale by mutableStateOf(prefs.getInt("res_scale", 100))
-        private set
-    var gameFullscreen by mutableStateOf(prefs.getBoolean("game_fullscreen", true))
-        private set
-    var sustainedPerformance by mutableStateOf(prefs.getBoolean("sustained", false))
-        private set
-    var maxRefreshRate by mutableStateOf(prefs.getBoolean("max_refresh", true))
-        private set
-    var useVulkanGraphics by mutableStateOf(prefs.getBoolean("vulkan_api", false))
-        private set
-
     fun updateResolutionScale(v: Int) {
         resolutionScale = v
         prefs.edit().putInt("res_scale", v).apply()
@@ -180,5 +271,53 @@ class AppState(context: Context) {
     fun updateUseVulkanGraphics(v: Boolean) {
         useVulkanGraphics = v
         prefs.edit().putBoolean("vulkan_api", v).apply()
+    }
+
+    fun updateAnimationSpeed(v: Float) {
+        animationSpeed = v
+        prefs.edit().putFloat("anim_speed", v).apply()
+    }
+
+    fun updatePageTransition(v: Boolean) {
+        pageTransition = v
+        prefs.edit().putBoolean("page_transition", v).apply()
+    }
+
+    fun updateBlurDp(v: Int) {
+        blurDp = v
+        prefs.edit().putInt("blur_dp", v).apply()
+    }
+
+    fun updateBackgroundOpacity(v: Int) {
+        backgroundOpacity = v
+        prefs.edit().putInt("bg_opacity", v).apply()
+    }
+
+    fun updateVideoVolume(v: Int) {
+        videoVolume = v
+        prefs.edit().putInt("video_volume", v).apply()
+    }
+
+    fun updateLogRetentionDays(v: Int) {
+        logRetentionDays = v
+        prefs.edit().putInt("log_days", v).apply()
+    }
+
+    fun updateEasterEggs(v: Boolean) {
+        easterEggs = v
+        prefs.edit().putBoolean("easter", v).apply()
+    }
+
+    fun updateUiFullscreen(v: Boolean) {
+        uiFullscreen = v
+        prefs.edit().putBoolean("ui_fullscreen", v).apply()
+    }
+
+    var homeLayout by mutableStateOf(prefs.getInt("home_layout", 0))
+        private set
+
+    fun updateHomeLayout(i: Int) {
+        homeLayout = i
+        prefs.edit().putInt("home_layout", i).apply()
     }
 }

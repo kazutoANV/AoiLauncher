@@ -24,12 +24,6 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            text = "Sozlamalar",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
 
         SettingCard {
             Row(
