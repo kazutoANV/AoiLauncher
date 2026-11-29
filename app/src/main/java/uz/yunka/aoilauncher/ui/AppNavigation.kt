@@ -1,92 +1,219 @@
 package uz.yunka.aoilauncher.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import uz.yunka.aoilauncher.ui.screens.AboutScreen
 import uz.yunka.aoilauncher.ui.screens.AccountScreen
 import uz.yunka.aoilauncher.ui.screens.HomeScreen
 import uz.yunka.aoilauncher.ui.screens.ModsScreen
+import uz.yunka.aoilauncher.ui.screens.ProfilesScreen
 import uz.yunka.aoilauncher.ui.screens.SettingsScreen
 import uz.yunka.aoilauncher.ui.screens.VersionsScreen
 
-enum class AppTab(val label: String, val icon: ImageVector) {
+enum class Destination(val title: String, val icon: ImageVector) {
     HOME("Bosh", Icons.Rounded.Home),
     VERSIONS("Versiya", Icons.Rounded.Layers),
     MODS("Modlar", Icons.Rounded.Extension),
     ACCOUNT("Akkaunt", Icons.Rounded.Person),
-    SETTINGS("Sozlama", Icons.Rounded.Settings)
+    SETTINGS("Sozlamalar", Icons.Rounded.Settings),
+    PROFILES("Profillar", Icons.Rounded.AccountCircle),
+    ABOUT("Haqida", Icons.Rounded.Info)
 }
+
+private val bottomTabs = listOf(
+    Destination.HOME,
+    Destination.VERSIONS,
+    Destination.MODS,
+    Destination.ACCOUNT
+)
+
+private val drawerItems = listOf(
+    Destination.PROFILES,
+    Destination.SETTINGS,
+    Destination.ABOUT
+)
 
 @Composable
 fun AppNavigation() {
-    var current by remember { mutableStateOf(AppTab.HOME) }
+    var current by remember { mutableStateOf(Destination.HOME) }
     var playerName by remember { mutableStateOf("Yunka") }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = 96.dp)
-        ) {
-            when (current) {
-                AppTab.HOME -> HomeScreen(playerName = playerName, onLaunch = { })
-                AppTab.VERSIONS -> VersionsScreen()
-                AppTab.MODS -> ModsScreen()
-                AppTab.ACCOUNT -> AccountScreen(
-                    playerName = playerName,
-                    onNameChange = { playerName = it }
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Text(
+                    text = "Aoi Launcher",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(start = 28.dp, top = 24.dp, bottom = 12.dp)
                 )
-                AppTab.SETTINGS -> SettingsScreen()
+                drawerItems.forEach { dest ->
+                    NavigationDrawerItem(
+                        label = { Text(dest.title) },
+                        selected = current == dest,
+                        onClick = {
+                            current = dest
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(dest.icon, contentDescription = dest.title) },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+                }
             }
         }
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopBar(
+                title = current.title,
+                onMenu = { scope.launch { drawerState.open() } }
+            )
 
-        FloatingNav(
-            current = current,
-            onSelect = { current = it },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 16.dp, vertical = 20.dp)
-        )
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                AnimatedContent(
+                    targetState = current,
+                    transitionSpec = {
+                        (fadeIn(tween(300)) + slideInHorizontally(tween(300)) { it / 8 })
+                            .togetherWith(
+                                fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { -it / 8 }
+                            )
+                    },
+                    label = "screen",
+                    modifier = Modifier.fillMaxSize()
+                ) { dest ->
+                    Box(modifier = Modifier.fillMaxSize().padding(bottom = 96.dp)) {
+                        ScreenFor(dest, playerName) { playerName = it }
+                    }
+                }
+
+                FloatingNav(
+                    current = current,
+                    onSelect = { current = it },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScreenFor(dest: Destination, playerName: String, onNameChange: (String) -> Unit) {
+    when (dest) {
+        Destination.HOME -> HomeScreen(playerName = playerName, onLaunch = { })
+        Destination.VERSIONS -> VersionsScreen()
+        Destination.MODS -> ModsScreen()
+        Destination.ACCOUNT -> AccountScreen(playerName = playerName, onNameChange = onNameChange)
+        Destination.SETTINGS -> SettingsScreen()
+        Destination.PROFILES -> ProfilesScreen()
+        Destination.ABOUT -> AboutScreen()
+    }
+}
+
+@Composable
+private fun TopBar(title: String, onMenu: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .height(64.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onMenu) {
+            Icon(
+                imageVector = Icons.Rounded.Menu,
+                contentDescription = "Menyu",
+                tint = MaterialTheme.colorScheme.onBackground
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        AnimatedContent(
+            targetState = title,
+            label = "title",
+            transitionSpec = { fadeIn(tween(250)).togetherWith(fadeOut(tween(150))) }
+        ) { t ->
+            Text(
+                text = t,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
     }
 }
 
 @Composable
 private fun FloatingNav(
-    current: AppTab,
-    onSelect: (AppTab) -> Unit,
+    current: Destination,
+    onSelect: (Destination) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 4.dp
@@ -95,14 +222,15 @@ private fun FloatingNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppTab.values().forEach { tab ->
+            bottomTabs.forEach { dest ->
                 NavItem(
-                    tab = tab,
-                    selected = tab == current,
-                    onClick = { onSelect(tab) }
+                    dest = dest,
+                    selected = dest == current,
+                    onClick = { onSelect(dest) },
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -110,20 +238,48 @@ private fun FloatingNav(
 }
 
 @Composable
-private fun NavItem(tab: AppTab, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-    val fg = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-    else MaterialTheme.colorScheme.onSurfaceVariant
+private fun NavItem(
+    dest: Destination,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bg by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        animationSpec = tween(300),
+        label = "navBg"
+    )
+    val fg by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(300),
+        label = "navFg"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.06f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
+        label = "navScale"
+    )
 
     Column(
-        modifier = Modifier
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(RoundedCornerShape(20.dp))
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(imageVector = tab.icon, contentDescription = tab.label, tint = fg)
-        Text(text = tab.label, fontSize = 11.sp, color = fg)
+        Icon(imageVector = dest.icon, contentDescription = dest.title, tint = fg)
+        Text(
+            text = dest.title,
+            fontSize = 11.sp,
+            color = fg,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }

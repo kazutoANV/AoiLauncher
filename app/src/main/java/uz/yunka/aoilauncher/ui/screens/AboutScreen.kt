@@ -1,0 +1,38 @@
+package uz.yunka.aoilauncher.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun AboutScreen() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(text = "Aoi Launcher", fontSize = 22.sp, fontWeight = FontWeight.Medium)
+        Text(
+            text = "Versiya 0.2.0",
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "Asosiy loyiha: Zalith Launcher, muallif MovTery (2025–2026).",
+            fontSize = 14.sp
+        )
+        Text(
+            text = "Litsenziya: GNU GPL v3. Manba kodi ochiq.",
+            fontSize = 14.sp
+        )
+    }
+}
