@@ -1,6 +1,10 @@
 package uz.yunka.aoilauncher.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -182,10 +186,13 @@ fun AppNavigation(state: AppState) {
                 AnimatedContent(
                     targetState = current,
                     transitionSpec = {
-                        (fadeIn(tween(300)) + slideInHorizontally(tween(300)) { it / 8 })
-                            .togetherWith(
-                                fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { -it / 8 }
-                            )
+                        if (!state.pageTransition) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            val d = (200 / state.animationSpeed).toInt().coerceIn(80, 600)
+                            (fadeIn(tween(d)) + scaleIn(tween(d), initialScale = 0.97f))
+                                .togetherWith(fadeOut(tween(d / 2)) + scaleOut(tween(d / 2), targetScale = 1.02f))
+                        }
                     },
                     label = "screen",
                     modifier = Modifier.fillMaxSize()

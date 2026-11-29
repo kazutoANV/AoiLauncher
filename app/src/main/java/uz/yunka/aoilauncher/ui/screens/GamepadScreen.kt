@@ -33,7 +33,7 @@ fun GamepadScreen(state: AppState) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(text = "Gamepad", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     Text(
                         text = "Gamepad boshqaruvini yoqish yoki o'chirish",

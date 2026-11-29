@@ -76,7 +76,7 @@ fun ControlsScreen(state: AppState) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(text = "Giroskop", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     Text(
                         text = "Telefonni aylantirib kamerani boshqarish",
