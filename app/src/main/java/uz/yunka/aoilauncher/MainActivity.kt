@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val state = AppState(this)
         setContent {
-            AoiTheme(darkTheme = state.darkMode) {
+            AoiTheme(darkTheme = state.darkMode, palette = state.palette) {
                 AppRoot(state)
             }
         }

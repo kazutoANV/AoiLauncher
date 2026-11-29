@@ -3,8 +3,6 @@ package uz.yunka.aoilauncher.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,50 +24,23 @@ fun AboutScreen() {
     ) {
         Text(text = "Aoi Launcher", fontSize = 22.sp, fontWeight = FontWeight.Medium)
         Text(
-            text = "Versiya 0.3.0",
+            text = "Versiya 0.4.0",
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Bu rasmiy bo'lmagan o'zgartirilgan versiya.",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-                Text(
-                    text = "非公式改変版です。",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        }
-
-        Text(
-            text = "Asosiy loyiha: Zalith Launcher 2, muallif MovTery va hissa qo'shganlar (2025–2026).",
-            fontSize = 14.sp
-        )
-        Text(
-            text = "Litsenziya: GNU GPL v3. Manba kodi ochiq.",
-            fontSize = 14.sp
-        )
+        Text(text = "Yaratuvchi: kazutoANV", fontSize = 14.sp)
+        Text(text = "Litsenziya: GNU GPL v3. Manba kodi ochiq.", fontSize = 14.sp)
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Button(
-            onClick = { uriHandler.openUri("https://github.com/ZalithLauncher/ZalithLauncher2") },
+            onClick = { uriHandler.openUri("https://github.com/kazutoANV/AoiLauncher") },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
             shape = RoundedCornerShape(18.dp)
         ) {
-            Text(text = "Asosiy loyiha (GitHub)", fontSize = 15.sp)
+            Text(text = "GitHub loyihasi", fontSize = 15.sp)
         }
 
         Button(

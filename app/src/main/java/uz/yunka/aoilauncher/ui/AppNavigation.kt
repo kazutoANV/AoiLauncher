@@ -24,16 +24,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Brush
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,11 +75,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import uz.yunka.aoilauncher.ui.screens.AboutScreen
+import uz.yunka.aoilauncher.ui.screens.ControlsScreen
+import uz.yunka.aoilauncher.ui.screens.GamepadScreen
+import uz.yunka.aoilauncher.ui.screens.GameSettingsScreen
 import uz.yunka.aoilauncher.ui.screens.AccountScreen
+import uz.yunka.aoilauncher.ui.screens.CategoryScreen
 import uz.yunka.aoilauncher.ui.screens.HomeScreen
 import uz.yunka.aoilauncher.ui.screens.ModsScreen
 import uz.yunka.aoilauncher.ui.screens.ProfilesScreen
+import uz.yunka.aoilauncher.ui.screens.RendererScreen
 import uz.yunka.aoilauncher.ui.screens.SettingsScreen
+import uz.yunka.aoilauncher.ui.screens.ThemesScreen
 import uz.yunka.aoilauncher.ui.screens.VersionsScreen
 
 enum class Destination(val title: String, val icon: ImageVector) {
@@ -78,6 +95,16 @@ enum class Destination(val title: String, val icon: ImageVector) {
     ACCOUNT("Akkaunt", Icons.Rounded.Person),
     SETTINGS("Sozlamalar", Icons.Rounded.Settings),
     PROFILES("Profillar", Icons.Rounded.AccountCircle),
+    THEMES("Mavzular", Icons.Rounded.Palette),
+    SERVERS("Serverlar", Icons.Rounded.Dns),
+    RESOURCES("Resurs paketlari", Icons.Rounded.Brush),
+    SHADERS("Shader paketlari", Icons.Rounded.WbSunny),
+    SAVES("Saqlashlar", Icons.Rounded.Save),
+    SCREENSHOTS("Skrinshotlar", Icons.Rounded.PhotoCamera),
+    CONTROLS("Boshqaruv", Icons.Rounded.Tune),
+    GAMEPAD("Gamepad", Icons.Rounded.SportsEsports),
+    GAME_SETTINGS("O'yin sozlamalari", Icons.Rounded.Settings),
+    RENDERER("Renderer", Icons.Rounded.Tv),
     ABOUT("Haqida", Icons.Rounded.Info)
 }
 
@@ -90,6 +117,16 @@ private val bottomTabs = listOf(
 
 private val drawerItems = listOf(
     Destination.PROFILES,
+    Destination.THEMES,
+    Destination.SERVERS,
+    Destination.RESOURCES,
+    Destination.SHADERS,
+    Destination.SAVES,
+    Destination.SCREENSHOTS,
+    Destination.CONTROLS,
+    Destination.GAMEPAD,
+    Destination.GAME_SETTINGS,
+    Destination.RENDERER,
     Destination.SETTINGS,
     Destination.ABOUT
 )
@@ -108,23 +145,25 @@ fun AppNavigation(state: AppState) {
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text(
-                    text = "Aoi Launcher",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(start = 28.dp, top = 24.dp, bottom = 12.dp)
-                )
-                drawerItems.forEach { dest ->
-                    NavigationDrawerItem(
-                        label = { Text(dest.title) },
-                        selected = current == dest,
-                        onClick = {
-                            current = dest
-                            scope.launch { drawerState.close() }
-                        },
-                        icon = { Icon(dest.icon, contentDescription = dest.title) },
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        text = "Aoi Launcher",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(start = 28.dp, top = 24.dp, bottom = 12.dp)
                     )
+                    drawerItems.forEach { dest ->
+                        NavigationDrawerItem(
+                            label = { Text(dest.title) },
+                            selected = current == dest,
+                            onClick = {
+                                current = dest
+                                scope.launch { drawerState.close() }
+                            },
+                            icon = { Icon(dest.icon, contentDescription = dest.title) },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        )
+                    }
                 }
             }
         }
@@ -185,6 +224,31 @@ private fun ScreenFor(dest: Destination, state: AppState, notify: (String) -> Un
         Destination.ACCOUNT -> AccountScreen(state, notify)
         Destination.SETTINGS -> SettingsScreen(state, notify)
         Destination.PROFILES -> ProfilesScreen(state, notify)
+        Destination.THEMES -> ThemesScreen(state)
+        Destination.SERVERS -> CategoryScreen(
+            "Serverlar",
+            "Serverlar ro'yxati keyingi bosqichda ulanadi."
+        )
+        Destination.RESOURCES -> CategoryScreen(
+            "Resurs paketlari",
+            "Resurs paketlari keyingi bosqichda ulanadi."
+        )
+        Destination.SHADERS -> CategoryScreen(
+            "Shader paketlari",
+            "Shader paketlari keyingi bosqichda ulanadi."
+        )
+        Destination.SAVES -> CategoryScreen(
+            "Saqlashlar",
+            "Dunyo saqlashlari keyingi bosqichda ulanadi."
+        )
+        Destination.SCREENSHOTS -> CategoryScreen(
+            "Skrinshotlar",
+            "Skrinshotlar keyingi bosqichda ulanadi."
+        )
+        Destination.CONTROLS -> ControlsScreen(state)
+        Destination.GAMEPAD -> GamepadScreen(state)
+        Destination.GAME_SETTINGS -> GameSettingsScreen(state)
+        Destination.RENDERER -> RendererScreen(state)
         Destination.ABOUT -> AboutScreen()
     }
 }
