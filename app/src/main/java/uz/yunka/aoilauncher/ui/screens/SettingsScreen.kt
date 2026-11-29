@@ -61,7 +61,7 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
                 title = "Tebranish",
                 subtitle = "Tugmalar bosilganda",
                 checked = state.vibrate,
-                onChange = { state.setVibrate(it) }
+                onChange = { state.setVibrateEnabled(it) }
             )
         }
 
@@ -71,7 +71,7 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
                 subtitle = "Modlarni fonda yangilash",
                 checked = state.autoUpdate,
                 onChange = {
-                    state.setAutoUpdate(it)
+                    state.setAutoUpdateEnabled(it)
                     notify(if (it) "Avto-yangilash yoqildi" else "Avto-yangilash o'chirildi")
                 }
             )

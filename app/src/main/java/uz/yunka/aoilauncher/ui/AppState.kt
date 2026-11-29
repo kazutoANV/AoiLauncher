@@ -62,12 +62,12 @@ class AppState(context: Context) {
         prefs.edit().putFloat("ram", v).apply()
     }
 
-    fun setVibrate(v: Boolean) {
+    fun setVibrateEnabled(v: Boolean) {
         vibrate = v
         prefs.edit().putBoolean("vibrate", v).apply()
     }
 
-    fun setAutoUpdate(v: Boolean) {
+    fun setAutoUpdateEnabled(v: Boolean) {
         autoUpdate = v
         prefs.edit().putBoolean("autoupdate", v).apply()
     }
