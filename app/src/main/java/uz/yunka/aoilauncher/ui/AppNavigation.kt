@@ -2,9 +2,9 @@ package uz.yunka.aoilauncher.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
+import androidx.compose.material.icons.rounded.Folder
+import uz.yunka.aoilauncher.ui.screens.FilesScreen
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -112,6 +112,7 @@ enum class Destination(val title: String, val icon: ImageVector) {
     GAME_SETTINGS("O'yin sozlamalari", Icons.Rounded.Settings),
     RENDERER("Renderer", Icons.Rounded.Tv),
     LAUNCHER("Launcher sozlamalari", Icons.Rounded.Apps),
+    FILES("Fayl menejeri", Icons.Rounded.Folder),
     ABOUT("Haqida", Icons.Rounded.Info)
 }
 
@@ -123,6 +124,7 @@ private val bottomTabs = listOf(
 )
 
 private val drawerItems = listOf(
+    Destination.FILES,
     Destination.PROFILES,
     Destination.THEMES,
     Destination.SERVERS,
@@ -189,9 +191,8 @@ fun AppNavigation(state: AppState) {
                         if (!state.pageTransition) {
                             EnterTransition.None togetherWith ExitTransition.None
                         } else {
-                            val d = (200 / state.animationSpeed).toInt().coerceIn(80, 600)
-                            (fadeIn(tween(d)) + scaleIn(tween(d), initialScale = 0.97f))
-                                .togetherWith(fadeOut(tween(d / 2)) + scaleOut(tween(d / 2), targetScale = 1.02f))
+                            val d = (200 / state.animationSpeed).toInt().coerceIn(100, 400)
+                            fadeIn(tween(d)).togetherWith(fadeOut(tween(d)))
                         }
                     },
                     label = "screen",
@@ -268,6 +269,7 @@ private fun ScreenFor(
         Destination.GAME_SETTINGS -> GameSettingsScreen(state)
         Destination.RENDERER -> RendererScreen(state)
         Destination.LAUNCHER -> LauncherSettingsScreen(state)
+        Destination.FILES -> FilesScreen(state, notify)
         Destination.ABOUT -> AboutScreen()
     }
 }
@@ -290,18 +292,12 @@ private fun TopBar(title: String, onMenu: () -> Unit) {
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
-        AnimatedContent(
-            targetState = title,
-            label = "title",
-            transitionSpec = { fadeIn(tween(250)).togetherWith(fadeOut(tween(150))) }
-        ) { t ->
-            Text(
-                text = t,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
+        Text(
+            text = title,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
     }
 }
 
@@ -347,18 +343,18 @@ private fun NavItem(
 ) {
     val bg by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-        animationSpec = tween(300),
+        animationSpec = tween(200),
         label = "navBg"
     )
     val fg by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
         else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(300),
+        animationSpec = tween(200),
         label = "navFg"
     )
     val scale by animateFloatAsState(
         targetValue = if (selected) 1.06f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
+        animationSpec = tween(200),
         label = "navScale"
     )
 

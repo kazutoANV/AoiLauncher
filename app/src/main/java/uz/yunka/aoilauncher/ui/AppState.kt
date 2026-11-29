@@ -11,6 +11,7 @@ data class Profile(val name: String, val version: Int)
 
 class AppState(context: Context) {
     private val prefs = context.getSharedPreferences("aoi_launcher", Context.MODE_PRIVATE)
+    val storageRoot: java.io.File = (context.getExternalFilesDir(null) ?: context.filesDir).also { it.mkdirs() }
 
     val versionNames = listOf(
         "1.21.1 · Fabric",
@@ -319,5 +320,13 @@ class AppState(context: Context) {
     fun updateHomeLayout(i: Int) {
         homeLayout = i
         prefs.edit().putInt("home_layout", i).apply()
+    }
+
+    var mcVersion by mutableStateOf(prefs.getString("mc_version", "1.21.1") ?: "1.21.1")
+        private set
+
+    fun updateMcVersion(v: String) {
+        mcVersion = v
+        prefs.edit().putString("mc_version", v).apply()
     }
 }

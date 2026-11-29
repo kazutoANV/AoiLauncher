@@ -1,75 +1,127 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uz.yunka.aoilauncher.game.McManifest
+import uz.yunka.aoilauncher.game.McVersion
 import uz.yunka.aoilauncher.ui.AppState
 
 @Composable
 fun VersionsScreen(state: AppState) {
+    var versions by remember { mutableStateOf<List<McVersion>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var showSnapshots by remember { mutableStateOf(false) }
+    var reloadKey by remember { mutableStateOf(0) }
+
+    LaunchedEffect(reloadKey) {
+        loading = true
+        error = null
+        McManifest.load(state.storageRoot, force = reloadKey > 0)
+            .onSuccess { versions = it }
+            .onFailure { error = it.message ?: "Versiyalar yuklanmadi" }
+        loading = false
+    }
+
+    val shown = versions.filter { showSnapshots || it.type == "release" }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            itemsIndexed(state.versionNames) { index, name ->
-                val selected = index == state.selectedVersion
-                val parts = name.split(" · ")
-                val sub = if (selected) Color.White.copy(alpha = 0.8f)
-                else MaterialTheme.colorScheme.onSurfaceVariant
-                val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+            Button(
+                onClick = { showSnapshots = !showSnapshots },
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(text = if (showSnapshots) "Hammasi" else "Relizlar", fontSize = 14.sp)
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(onClick = { reloadKey++ }) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Yangilash")
+            }
+        }
 
+        if (loading) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+
+        error?.let {
+            Text(text = "Xato: $it", fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
+        }
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(shown, key = { it.id }) { v ->
+                val selected = v.id == state.mcVersion
                 Card(
-                    onClick = { state.updateVersion(index) },
                     modifier = Modifier
-                        .width(180.dp)
-                        .height(180.dp),
-                    shape = RoundedCornerShape(24.dp),
+                        .fillMaxWidth()
+                        .clickable {
+                            state.updateMcVersion(v.id)
+                        },
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (selected) MaterialTheme.colorScheme.primary
+                        containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surface
                     )
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(18.dp),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = parts[1], fontSize = 13.sp, color = sub)
-                        Text(
-                            text = parts[0],
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = fg
+                        Icon(
+                            imageVector = if (selected) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
                         )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = v.id, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = "${if (v.type == "release") "Reliz" else v.type} · ${v.releaseTime.take(10)}",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
         }
-
-        Text(
-            text = "Tanlangan: ${state.versionNames[state.selectedVersion]}",
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
     }
 }

@@ -47,7 +47,7 @@ fun HomeScreen(
 @Composable
 private fun HeaderIcons(onNavigate: (Destination) -> Unit, notify: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { notify("Fayllar bo'limi keyingi bosqichda") }) {
+        IconButton(onClick = { onNavigate(Destination.FILES) }) {
             Icon(Icons.Rounded.Folder, contentDescription = "Fayllar")
         }
         IconButton(onClick = { onNavigate(Destination.ACCOUNT) }) {
@@ -82,7 +82,7 @@ private fun Avatar(name: String, size: Int) {
 
 @Composable
 private fun VersionRow(state: AppState, onNavigate: (Destination) -> Unit) {
-    val parts = state.versionNames[state.selectedVersion].split(" · ")
+    val parts = listOf(state.mcVersion, "Vanilla")
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically

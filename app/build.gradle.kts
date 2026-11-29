@@ -12,8 +12,8 @@ android {
         applicationId = "uz.yunka.aoilauncher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 12
-        versionName = "0.7.2"
+        versionCode = 15
+        versionName = "0.9.0"
     }
 
     signingConfigs {
@@ -56,4 +56,5 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("com.google.code.gson:gson:2.11.0")
 }
