@@ -61,42 +61,42 @@ class AppState(context: Context) {
         profiles.addAll((prefs.getString("profiles", "Asosiy") ?: "Asosiy").split("|"))
     }
 
-    fun setName(v: String) {
+    fun updateName(v: String) {
         playerName = v
         prefs.edit().putString("name", v).apply()
     }
 
-    fun setVersion(i: Int) {
+    fun updateVersion(i: Int) {
         selectedVersion = i
         prefs.edit().putInt("version", i).apply()
     }
 
-    fun setDark(v: Boolean) {
+    fun updateDark(v: Boolean) {
         darkMode = v
         prefs.edit().putBoolean("dark", v).apply()
     }
 
-    fun setRam(v: Float) {
+    fun updateRam(v: Float) {
         ramGb = v
         prefs.edit().putFloat("ram", v).apply()
     }
 
-    fun setVibrateEnabled(v: Boolean) {
+    fun updateVibrateEnabled(v: Boolean) {
         vibrate = v
         prefs.edit().putBoolean("vibrate", v).apply()
     }
 
-    fun setAutoUpdateEnabled(v: Boolean) {
+    fun updateAutoUpdateEnabled(v: Boolean) {
         autoUpdate = v
         prefs.edit().putBoolean("autoupdate", v).apply()
     }
 
-    fun setPalette(i: Int) {
+    fun updatePalette(i: Int) {
         palette = i
         prefs.edit().putInt("palette", i).apply()
     }
 
-    fun setMod(i: Int, v: Boolean) {
+    fun updateMod(i: Int, v: Boolean) {
         modOn[i] = v
         prefs.edit().putString("mods", modOn.joinToString(",") { if (it) "1" else "0" }).apply()
     }
@@ -106,42 +106,42 @@ class AppState(context: Context) {
         prefs.edit().putString("profiles", profiles.joinToString("|")).apply()
     }
 
-    fun setMouseSensitivity(v: Int) {
+    fun updateMouseSensitivity(v: Int) {
         mouseSensitivity = v
         prefs.edit().putInt("mouse_sens", v).apply()
     }
 
-    fun setVirtualMouseSize(v: Int) {
+    fun updateVirtualMouseSize(v: Int) {
         virtualMouseSize = v
         prefs.edit().putInt("vmouse_size", v).apply()
     }
 
-    fun setGyroscope(v: Boolean) {
+    fun updateGyroscope(v: Boolean) {
         gyroscope = v
         prefs.edit().putBoolean("gyro", v).apply()
     }
 
-    fun setGamepadEnabled(v: Boolean) {
+    fun updateGamepadEnabled(v: Boolean) {
         gamepadEnabled = v
         prefs.edit().putBoolean("gamepad", v).apply()
     }
 
-    fun setVersionIsolation(v: Boolean) {
+    fun updateVersionIsolation(v: Boolean) {
         versionIsolation = v
         prefs.edit().putBoolean("isolation", v).apply()
     }
 
-    fun setSkipIntegrity(v: Boolean) {
+    fun updateSkipIntegrity(v: Boolean) {
         skipIntegrity = v
         prefs.edit().putBoolean("skip_integrity", v).apply()
     }
 
-    fun setLogsEnabled(v: Boolean) {
+    fun updateLogsEnabled(v: Boolean) {
         logsEnabled = v
         prefs.edit().putBoolean("logs", v).apply()
     }
 
-    fun setJvmArgs(v: String) {
+    fun updateJvmArgs(v: String) {
         jvmArgs = v
         prefs.edit().putString("jvm_args", v).apply()
     }
@@ -157,27 +157,27 @@ class AppState(context: Context) {
     var useVulkanGraphics by mutableStateOf(prefs.getBoolean("vulkan_api", false))
         private set
 
-    fun setResolutionScale(v: Int) {
+    fun updateResolutionScale(v: Int) {
         resolutionScale = v
         prefs.edit().putInt("res_scale", v).apply()
     }
 
-    fun setGameFullscreen(v: Boolean) {
+    fun updateGameFullscreen(v: Boolean) {
         gameFullscreen = v
         prefs.edit().putBoolean("game_fullscreen", v).apply()
     }
 
-    fun setSustainedPerformance(v: Boolean) {
+    fun updateSustainedPerformance(v: Boolean) {
         sustainedPerformance = v
         prefs.edit().putBoolean("sustained", v).apply()
     }
 
-    fun setMaxRefreshRate(v: Boolean) {
+    fun updateMaxRefreshRate(v: Boolean) {
         maxRefreshRate = v
         prefs.edit().putBoolean("max_refresh", v).apply()
     }
 
-    fun setUseVulkanGraphics(v: Boolean) {
+    fun updateUseVulkanGraphics(v: Boolean) {
         useVulkanGraphics = v
         prefs.edit().putBoolean("vulkan_api", v).apply()
     }

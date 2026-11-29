@@ -31,13 +31,13 @@ fun GameSettingsScreen(state: AppState) {
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ToggleRow("Versiya izolyatsiyasi", "Har bir versiya ma'lumotlari alohida saqlanadi", state.versionIsolation) {
-                    state.setVersionIsolation(it)
+                    state.updateVersionIsolation(it)
                 }
                 ToggleRow("Butunlik tekshiruvini o'tkazish", "Fayllar mos kelmasa qayta yuklanmaydi", state.skipIntegrity) {
-                    state.setSkipIntegrity(it)
+                    state.updateSkipIntegrity(it)
                 }
                 ToggleRow("Loglarni ko'rsatish", "O'yin ishga tushishidan oldin loglar chiqadi", state.logsEnabled) {
-                    state.setLogsEnabled(it)
+                    state.updateLogsEnabled(it)
                 }
             }
         }
@@ -56,7 +56,7 @@ fun GameSettingsScreen(state: AppState) {
                 )
                 OutlinedTextField(
                     value = state.jvmArgs,
-                    onValueChange = { state.setJvmArgs(it) },
+                    onValueChange = { state.updateJvmArgs(it) },
                     label = { Text("Masalan: -XX:+UseG1GC") },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),

@@ -43,7 +43,7 @@ fun VersionsScreen(state: AppState) {
                 val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
 
                 Card(
-                    onClick = { state.setVersion(index) },
+                    onClick = { state.updateVersion(index) },
                     modifier = Modifier
                         .width(180.dp)
                         .height(180.dp),

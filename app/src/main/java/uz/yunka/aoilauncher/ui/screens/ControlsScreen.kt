@@ -39,7 +39,7 @@ fun ControlsScreen(state: AppState) {
                 }
                 Slider(
                     value = state.mouseSensitivity.toFloat(),
-                    onValueChange = { state.setMouseSensitivity(it.toInt()) },
+                    onValueChange = { state.updateMouseSensitivity(it.toInt()) },
                     valueRange = 50f..200f
                 )
             }
@@ -60,7 +60,7 @@ fun ControlsScreen(state: AppState) {
                 }
                 Slider(
                     value = state.virtualMouseSize.toFloat(),
-                    onValueChange = { state.setVirtualMouseSize(it.toInt()) },
+                    onValueChange = { state.updateVirtualMouseSize(it.toInt()) },
                     valueRange = 8f..32f
                 )
             }
@@ -84,7 +84,7 @@ fun ControlsScreen(state: AppState) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(checked = state.gyroscope, onCheckedChange = { state.setGyroscope(it) })
+                Switch(checked = state.gyroscope, onCheckedChange = { state.updateGyroscope(it) })
             }
         }
     }

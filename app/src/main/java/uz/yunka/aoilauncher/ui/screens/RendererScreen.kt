@@ -44,23 +44,23 @@ fun RendererScreen(state: AppState) {
                 )
                 Slider(
                     value = state.resolutionScale.toFloat(),
-                    onValueChange = { state.setResolutionScale(it.toInt()) },
+                    onValueChange = { state.updateResolutionScale(it.toInt()) },
                     valueRange = 25f..100f
                 )
             }
         }
 
         RendererSwitch("To'liq ekran", "Chetki kesiklarni e'tiborsiz qoldirib to'liq ekranda o'ynash", state.gameFullscreen) {
-            state.setGameFullscreen(it)
+            state.updateGameFullscreen(it)
         }
         RendererSwitch("Barqaror unumdorlik", "Uzoq o'yinda qurilma qizib ketmasligi uchun", state.sustainedPerformance) {
-            state.setSustainedPerformance(it)
+            state.updateSustainedPerformance(it)
         }
         RendererSwitch("Eng yuqori yangilanish chastotasi", "Ekranning eng yuqori chastotasini so'rash", state.maxRefreshRate) {
-            state.setMaxRefreshRate(it)
+            state.updateMaxRefreshRate(it)
         }
         RendererSwitch("Vulkan grafika API", "Minecraft 26.2+ uchun Vulkan, aks holda OpenGL", state.useVulkanGraphics) {
-            state.setUseVulkanGraphics(it)
+            state.updateUseVulkanGraphics(it)
         }
     }
 }

@@ -37,7 +37,7 @@ fun ThemesScreen(state: AppState) {
         paletteNames.forEachIndexed { i, name ->
             val selected = i == state.palette
             Card(
-                onClick = { state.setPalette(i) },
+                onClick = { state.updatePalette(i) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(

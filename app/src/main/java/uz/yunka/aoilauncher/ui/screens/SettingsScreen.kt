@@ -41,7 +41,7 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
             }
             Slider(
                 value = state.ramGb,
-                onValueChange = { state.setRam(it) },
+                onValueChange = { state.updateRam(it) },
                 valueRange = 2f..8f,
                 steps = 5
             )
@@ -52,7 +52,7 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
                 title = "Qorong'i rejim",
                 subtitle = "Ilova ko'rinishi",
                 checked = state.darkMode,
-                onChange = { state.setDark(it) }
+                onChange = { state.updateDark(it) }
             )
         }
 
@@ -61,7 +61,7 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
                 title = "Tebranish",
                 subtitle = "Tugmalar bosilganda",
                 checked = state.vibrate,
-                onChange = { state.setVibrateEnabled(it) }
+                onChange = { state.updateVibrateEnabled(it) }
             )
         }
 
@@ -71,7 +71,7 @@ fun SettingsScreen(state: AppState, notify: (String) -> Unit) {
                 subtitle = "Modlarni fonda yangilash",
                 checked = state.autoUpdate,
                 onChange = {
-                    state.setAutoUpdateEnabled(it)
+                    state.updateAutoUpdateEnabled(it)
                     notify(if (it) "Avto-yangilash yoqildi" else "Avto-yangilash o'chirildi")
                 }
             )

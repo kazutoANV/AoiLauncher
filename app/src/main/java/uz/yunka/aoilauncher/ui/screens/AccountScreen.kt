@@ -55,7 +55,7 @@ fun AccountScreen(state: AppState, notify: (String) -> Unit) {
 
         OutlinedTextField(
             value = state.playerName,
-            onValueChange = { state.setName(it) },
+            onValueChange = { state.updateName(it) },
             label = { Text("O'yinchi nomi") },
             singleLine = true,
             shape = RoundedCornerShape(18.dp),
@@ -74,7 +74,7 @@ fun AccountScreen(state: AppState, notify: (String) -> Unit) {
 
         OutlinedButton(
             onClick = {
-                state.setName("Mehmon")
+                state.updateName("Mehmon")
                 notify("Akkauntdan chiqildi")
             },
             modifier = Modifier

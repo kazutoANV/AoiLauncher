@@ -83,7 +83,7 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
                             )
                             Switch(
                                 checked = state.modOn[i],
-                                onCheckedChange = { state.setMod(i, it) }
+                                onCheckedChange = { state.updateMod(i, it) }
                             )
                         }
                     }

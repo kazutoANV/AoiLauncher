@@ -41,7 +41,7 @@ fun GamepadScreen(state: AppState) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(checked = state.gamepadEnabled, onCheckedChange = { state.setGamepadEnabled(it) })
+                Switch(checked = state.gamepadEnabled, onCheckedChange = { state.updateGamepadEnabled(it) })
             }
         }
     }
