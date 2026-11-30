@@ -93,7 +93,7 @@ object LaunchCommand {
             "classpath" to cp.joinToString(":")
         )
 
-        val jvm = mutableListOf("-Xmx${(ramGb * 1024).toInt()}M", "-Djava.library.path=${nativesDir.absolutePath}")
+        val jvm = mutableListOf("-Xmx${(ramGb * 1024).toInt()}M")
         json.getAsJsonObject("arguments")?.getAsJsonArray("jvm")?.let { jvm += flatten(it, vars) }
         jvm += extraJvmArgs.split(" ").filter { it.isNotBlank() }
         // Eski formatda jvm argumentlari yo'q bo'lsa classpath qo'shamiz

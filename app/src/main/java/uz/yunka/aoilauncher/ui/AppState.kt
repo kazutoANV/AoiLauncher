@@ -11,7 +11,7 @@ data class Profile(val name: String, val version: Int)
 
 class AppState(context: Context) {
     private val prefs = context.getSharedPreferences("aoi_launcher", Context.MODE_PRIVATE)
-    val storageRoot: java.io.File = (context.getExternalFilesDir(null) ?: context.filesDir).also { it.mkdirs() }
+    val storageRoot: java.io.File = context.filesDir.also { it.mkdirs() }
 
     val versionNames = listOf(
         "1.21.1 · Fabric",
