@@ -8,8 +8,11 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -193,8 +196,12 @@ fun AppNavigation(state: AppState) {
                         if (!state.pageTransition) {
                             EnterTransition.None togetherWith ExitTransition.None
                         } else {
-                            val d = (200 / state.animationSpeed).toInt().coerceIn(100, 400)
-                            fadeIn(tween(d)).togetherWith(fadeOut(tween(d)))
+                            // Fade aniq sezilishi uchun davomiylik 420ms (tezlikka bog'liq), chiqish yumshoq
+                            val d = (420 / state.animationSpeed).toInt().coerceIn(180, 900)
+                            val inSpec = tween<Float>(d, easing = FastOutSlowInEasing)
+                            val outSpec = tween<Float>(d / 2, easing = FastOutSlowInEasing)
+                            (fadeIn(inSpec) + scaleIn(initialScale = 0.96f, animationSpec = inSpec))
+                                .togetherWith(fadeOut(outSpec) + scaleOut(targetScale = 1.03f, animationSpec = outSpec))
                         }
                     },
                     label = "screen",

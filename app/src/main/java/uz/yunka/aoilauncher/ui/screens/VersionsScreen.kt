@@ -82,7 +82,7 @@ fun VersionsScreen(state: AppState) {
     var error by remember { mutableStateOf<String?>(null) }
     var showSnapshots by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableStateOf(0) }
-    var loader by remember { mutableStateOf("vanilla") }
+    var loader by remember { mutableStateOf(state.mcLoader) }
     var supported by remember { mutableStateOf<Set<String>?>(null) }
 
     val running = InstallTasks.running
@@ -124,11 +124,11 @@ fun VersionsScreen(state: AppState) {
             ) {
                 loaderTabs.forEach { (id, label) ->
                     if (id == loader) {
-                        AoiButton(onClick = { loader = id }, shape = RoundedCornerShape(14.dp)) {
+                        AoiButton(onClick = { loader = id; state.updateLoader(id) }, shape = RoundedCornerShape(14.dp)) {
                             Text(text = label, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         }
                     } else {
-                        OutlinedButton(onClick = { loader = id }, shape = RoundedCornerShape(14.dp)) {
+                        OutlinedButton(onClick = { loader = id; state.updateLoader(id) }, shape = RoundedCornerShape(14.dp)) {
                             Text(text = label, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         }
                     }

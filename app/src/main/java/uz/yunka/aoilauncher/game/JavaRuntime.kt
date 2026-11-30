@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /** Java runtime (OpenJDK) ni ilova ichiga o'rnatish: tar.xz ni ochish va bin/java ni tekshirish. */
 object JavaRuntime {
 
-    val supportedVersions = listOf(17, 21)
+    val supportedVersions = listOf(17, 21, 25)
 
     fun dir(root: File, ver: Int): File = File(root, "runtimes/jre-$ver")
 

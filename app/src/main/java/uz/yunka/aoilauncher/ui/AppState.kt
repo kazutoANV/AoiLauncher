@@ -322,6 +322,14 @@ class AppState(context: Context) {
         prefs.edit().putInt("home_layout", i).apply()
     }
 
+    var mcLoader by mutableStateOf(prefs.getString("mc_loader", "vanilla") ?: "vanilla")
+        private set
+
+    fun updateLoader(v: String) {
+        mcLoader = v
+        prefs.edit().putString("mc_loader", v).apply()
+    }
+
     var mcVersion by mutableStateOf(prefs.getString("mc_version", "1.21.1") ?: "1.21.1")
         private set
 
@@ -337,4 +345,13 @@ class AppState(context: Context) {
         customPrimary = argb
         prefs.edit().putInt("custom_color", argb).apply()
     }
+}
+
+/** Loader id -> ko'rinadigan nom. */
+fun loaderLabel(id: String): String = when (id) {
+    "fabric" -> "Fabric"
+    "quilt" -> "Quilt"
+    "forge" -> "Forge"
+    "neoforge" -> "NeoForge"
+    else -> "Vanilla"
 }

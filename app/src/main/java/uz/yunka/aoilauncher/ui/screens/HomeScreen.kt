@@ -1,6 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
 import uz.yunka.aoilauncher.ui.theme.AoiButton
+import uz.yunka.aoilauncher.ui.theme.entrance
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uz.yunka.aoilauncher.ui.AppState
+import uz.yunka.aoilauncher.ui.loaderLabel
 import uz.yunka.aoilauncher.ui.Destination
 
 @Composable
@@ -80,9 +82,9 @@ private fun Avatar(name: String, size: Int) {
 
 @Composable
 private fun VersionRow(state: AppState, onNavigate: (Destination) -> Unit) {
-    val parts = listOf(state.mcVersion, "Vanilla")
+    val parts = listOf(state.mcVersion, loaderLabel(state.mcLoader))
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().entrance(0),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -152,7 +154,7 @@ private fun HomeSideLayout(
                         VersionRow(state, onNavigate)
                         AoiButton(
                             onClick = onLaunch,
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                            modifier = Modifier.fillMaxWidth().height(56.dp).entrance(1),
                             shape = RoundedCornerShape(20.dp)
                         ) {
                             Text(text = "Launch", fontSize = 17.sp, fontWeight = FontWeight.Medium)
