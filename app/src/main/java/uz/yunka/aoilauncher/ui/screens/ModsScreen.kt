@@ -3,6 +3,8 @@ package uz.yunka.aoilauncher.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -49,7 +51,7 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
     var searching by remember { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
@@ -123,17 +125,19 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
 
         item {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 loaders.forEach { l ->
                     if (l == loader) {
                         Button(onClick = { loader = l }, shape = RoundedCornerShape(14.dp)) {
-                            Text(text = l, fontSize = 12.sp)
+                            Text(text = l, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         }
                     } else {
                         OutlinedButton(onClick = { loader = l }, shape = RoundedCornerShape(14.dp)) {
-                            Text(text = l, fontSize = 12.sp)
+                            Text(text = l, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -166,32 +170,45 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(text = h.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    Text(
-                        text = h.description,
-                        fontSize = 12.sp,
-                        maxLines = 2,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                busy = h.projectId
-                                ModManager.install(h, state.mcVersion, loader, dir)
-                                    .onSuccess {
-                                        notify("$it yuklandi")
-                                        refresh++
-                                    }
-                                    .onFailure { notify("Xato: ${it.message}") }
-                                busy = null
-                            }
-                        },
-                        enabled = busy == null,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ModIcon(url = h.iconUrl, name = h.title, size = 56)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(text = if (busy == h.projectId) "Yuklanmoqda..." else "Yuklab olish", fontSize = 13.sp)
+                        Text(text = h.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(
+                            text = h.description,
+                            fontSize = 12.sp,
+                            maxLines = 2,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    busy = h.projectId
+                                    ModManager.install(h, state.mcVersion, loader, dir)
+                                        .onSuccess {
+                                            notify("$it yuklandi")
+                                            refresh++
+                                        }
+                                        .onFailure { notify("Xato: ${it.message}") }
+                                    busy = null
+                                }
+                            },
+                            enabled = busy == null,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text(
+                                text = if (busy == h.projectId) "Yuklanmoqda..." else "Yuklab olish",
+                                fontSize = 13.sp
+                            )
+                        }
                     }
                 }
             }

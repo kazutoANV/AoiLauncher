@@ -12,8 +12,8 @@ android {
         applicationId = "uz.yunka.aoilauncher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 18
-        versionName = "0.11.1"
+        versionCode = 23
+        versionName = "0.14.0"
     }
 
     signingConfigs {

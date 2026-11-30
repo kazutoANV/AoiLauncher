@@ -59,4 +59,23 @@ object McManifest {
             )
         }
     }
+
+    /** Fabric/Quilt qo'llab-quvvatlaydigan Minecraft versiyalari (rasmiy meta API). */
+    fun supportedGameVersions(loader: String): Result<Set<String>> = runCatching {
+        val url = when (loader) {
+            "fabric" -> "https://meta.fabricmc.net/v2/versions/game"
+            "quilt" -> "https://meta.quiltmc.org/v3/versions/game"
+            else -> error("Bu loader uchun ro'yxat yo'q")
+        }
+        val conn = URL(url).openConnection() as HttpURLConnection
+        try {
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 20_000
+            if (conn.responseCode != 200) throw IllegalStateException("Server xatosi: ${conn.responseCode}")
+            val arr = JsonParser.parseString(conn.inputStream.bufferedReader().use { it.readText() }).asJsonArray
+            arr.map { it.asJsonObject.get("version").asString }.toSet()
+        } finally {
+            conn.disconnect()
+        }
+    }
 }

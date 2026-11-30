@@ -17,7 +17,8 @@ data class ModHit(
     val projectId: String,
     val title: String,
     val description: String,
-    val downloads: Int
+    val downloads: Int,
+    val iconUrl: String?
 )
 
 /** Mahalliy modlar va Modrinth (ochiq API) orqali qidirish. */
@@ -60,7 +61,8 @@ object ModManager {
                         projectId = o.get("project_id").asString,
                         title = o.get("title").asString,
                         description = o.get("description").asString,
-                        downloads = o.get("downloads").asInt
+                        downloads = o.get("downloads").asInt,
+                        iconUrl = o.get("icon_url")?.takeIf { !it.isJsonNull }?.asString
                     )
                 }
             }

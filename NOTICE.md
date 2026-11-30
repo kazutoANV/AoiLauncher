@@ -1,13 +1,12 @@
-# Notice / 通知 / Xabarnoma
+# 📢 Notice
 
-## O'zbekcha
-Aoi Launcher — Zalith Launcher 2 asosida yaratilgan o'zgartirilgan versiya.
-Asl loyiha: https://github.com/ZalithLauncher/ZalithLauncher2 (muallif MovTery va hissa qo'shganlar, 2025–2026).
-Litsenziya: GNU GPL v3 (LICENSE faylida).
-Bu rasmiy versiya emas.
+🌸 **Aoi Launcher** — Zalith Launcher 2 asosida yaratilgan **rasmiy bo'lmagan o'zgartirilgan versiya**.
 
-## 日本語
-Aoi Launcher は Zalith Launcher 2 をもとにした改変版です。
-元のプロジェクト: https://github.com/ZalithLauncher/ZalithLauncher2（作者 MovTery および貢献者、2025–2026）。
-ライセンス: GNU GPL v3（LICENSE ファイルを参照）。
-これは公式版ではありません。
+🤝 **Hamkorlik:** kazutoANV
+
+🧩 **Asosiy loyiha:** Zalith Launcher 2 — https://github.com/ZalithLauncher/ZalithLauncher2
+👤 Muallif: MovTery va hissa qo'shganlar (2025–2026).
+
+📜 **Litsenziya:** GNU GPL v3 (LICENSE fayli).
+
+⚠️ Bu rasmiy versiya emas. Ilova nomida "ZalithLauncher" yoki "ZL" ishlatilmaydi.
