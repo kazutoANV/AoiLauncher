@@ -114,7 +114,7 @@ private fun HomeSideLayout(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 110.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -176,7 +176,7 @@ private fun HomeCenterLayout(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 110.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(

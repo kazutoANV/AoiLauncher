@@ -17,6 +17,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -198,7 +200,13 @@ fun AppNavigation(state: AppState) {
                     label = "screen",
                     modifier = Modifier.fillMaxSize()
                 ) { dest ->
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    val scrollState = rememberScrollState()
+                    val scrollable = dest != Destination.VERSIONS && dest != Destination.MODS && dest != Destination.FILES
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
+                    ) {
                         ScreenFor(dest, state, notify, { current = it })
                     }
                 }

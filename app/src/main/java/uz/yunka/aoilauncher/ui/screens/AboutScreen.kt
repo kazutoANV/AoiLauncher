@@ -43,7 +43,7 @@ fun AboutScreen() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Tag, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text(text = "Versiya 0.15.0", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = "Versiya 0.16.1", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Card(

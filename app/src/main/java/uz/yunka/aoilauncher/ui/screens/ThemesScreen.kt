@@ -62,7 +62,8 @@ fun ThemesScreen(state: AppState) {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { state.updatePalette(i) },
+                    .clickable { state.updatePalette(i) }
+                    .then(if (selected) Modifier.border(2.dp, paletteColor(i, c), RoundedCornerShape(22.dp)) else Modifier),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
@@ -70,7 +71,6 @@ fun ThemesScreen(state: AppState) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(18.dp)
-                        .then(if (selected) Modifier.border(2.dp, paletteColor(i, c), RoundedCornerShape(22.dp)) else Modifier),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
