@@ -12,8 +12,8 @@ android {
         applicationId = "uz.yunka.aoilauncher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 26
-        versionName = "0.16.1"
+        versionCode = 27
+        versionName = "0.17.0"
     }
 
     signingConfigs {
@@ -46,6 +46,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    ndkVersion = "25.2.9519653"
+
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
+        }
     }
 }
 

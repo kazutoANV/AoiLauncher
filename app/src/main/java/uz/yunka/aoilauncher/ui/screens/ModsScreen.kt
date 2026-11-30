@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -132,7 +134,7 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
             ) {
                 loaders.forEach { l ->
                     if (l == loader) {
-                        Button(onClick = { loader = l }, shape = RoundedCornerShape(14.dp)) {
+                        AoiButton(onClick = { loader = l }, shape = RoundedCornerShape(14.dp)) {
                             Text(text = l, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         }
                     } else {
@@ -145,7 +147,7 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
         }
 
         item {
-            Button(
+            AoiButton(
                 onClick = {
                     if (query.isBlank()) return@Button
                     scope.launch {
@@ -187,7 +189,7 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
                             maxLines = 2,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Button(
+                        AoiButton(
                             onClick = {
                                 scope.launch {
                                     busy = h.projectId

@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,7 +45,7 @@ fun AboutScreen() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Tag, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text(text = "Versiya 0.16.1", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = "Versiya 0.17.0", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Card(
@@ -107,7 +109,7 @@ fun AboutScreen() {
             }
         }
 
-        Button(
+        AoiButton(
             onClick = { uriHandler.openUri("https://github.com/kazutoANV/AoiLauncher") },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp)
@@ -117,7 +119,7 @@ fun AboutScreen() {
             Text(text = "GitHub loyihasi", fontSize = 15.sp)
         }
 
-        Button(
+        AoiButton(
             onClick = { uriHandler.openUri("https://github.com/ZalithLauncher/ZalithLauncher2") },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp)
@@ -127,7 +129,7 @@ fun AboutScreen() {
             Text(text = "Zalith Launcher 2 (asosiy loyiha)", fontSize = 15.sp)
         }
 
-        Button(
+        AoiButton(
             onClick = { uriHandler.openUri("https://www.gnu.org/licenses/gpl-3.0.html") },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp)

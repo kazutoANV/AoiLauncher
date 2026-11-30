@@ -206,6 +206,7 @@ fun AppNavigation(state: AppState) {
                         modifier = Modifier
                             .fillMaxSize()
                             .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
+                            .padding(bottom = if (scrollable) 120.dp else 0.dp)
                     ) {
                         ScreenFor(dest, state, notify, { current = it })
                     }
@@ -241,7 +242,25 @@ private fun ScreenFor(
         Destination.HOME -> HomeScreen(
             state = state,
             onLaunch = {
-                notify("Ishga tushirish keyingi bosqichda ulanadi. Hozir bo'limlar ishlaydi.")
+                val root = state.storageRoot
+                val javaVer = uz.yunka.aoilauncher.game.LaunchCommand.requiredJava(root, state.mcVersion)
+                if (!uz.yunka.aoilauncher.game.JavaRuntime.isInstalled(root, javaVer)) {
+                    notify("Java $javaVer o'rnatilmagan. Avval Sozlamalar > Java runtime dan o'rnating.")
+                } else {
+                    uz.yunka.aoilauncher.game.LaunchCommand.build(
+                        root = root,
+                        versionId = state.mcVersion,
+                        playerName = state.playerName,
+                        ramGb = state.ramGb,
+                        extraJvmArgs = state.jvmArgs,
+                        javaBin = uz.yunka.aoilauncher.game.JavaRuntime.javaBin(root, javaVer)
+                    ).onSuccess { spec ->
+                        val logDir = java.io.File(root, "logs").apply { mkdirs() }
+                        java.io.File(logDir, "launch.txt").writeText(spec.describe())
+                        uz.yunka.aoilauncher.game.LaunchCommand.startJvm(root, javaVer, spec)
+                        notify("JVM ishga tushirildi. Log: logs/game.txt")
+                    }.onFailure { notify("Xato: ${it.message}") }
+                }
             },
             onNavigate = onNavigate,
             notify = notify

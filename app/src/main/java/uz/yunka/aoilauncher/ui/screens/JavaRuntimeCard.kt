@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -63,7 +65,7 @@ fun JavaRuntimeCard(state: AppState) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Button(
+                    AoiButton(
                         onClick = {
                             scope.launch {
                                 busy = ver

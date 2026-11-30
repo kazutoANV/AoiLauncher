@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -112,7 +114,7 @@ fun AccountScreen(state: AppState, notify: (String) -> Unit) {
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        Button(
+        AoiButton(
             onClick = { showChooser = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp)
@@ -127,21 +129,21 @@ fun AccountScreen(state: AppState, notify: (String) -> Unit) {
             title = { Text("Akkaunt turi") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
+                    AoiButton(
                         onClick = {
                             showChooser = false
                             notify("Microsoft kirish keyingi bosqichda ulanadi")
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Microsoft") }
-                    Button(
+                    AoiButton(
                         onClick = {
                             showChooser = false
                             notify("Auth server keyingi bosqichda ulanadi")
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Auth server") }
-                    Button(
+                    AoiButton(
                         onClick = {
                             showChooser = false
                             showOffline = true

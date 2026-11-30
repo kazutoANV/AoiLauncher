@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import uz.yunka.aoilauncher.game.GamepadInput
 import uz.yunka.aoilauncher.ui.AppState
 
 @Composable
@@ -42,6 +43,29 @@ fun GamepadScreen(state: AppState) {
                     )
                 }
                 Switch(checked = state.gamepadEnabled, onCheckedChange = { state.updateGamepadEnabled(it) })
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(text = "Tekshiruv", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(text = "Bosilgan tugmalar: " + GamepadInput.pressedLabels(), fontSize = 13.sp)
+                Text(
+                    text = "Chap stick: " + "%.2f, %.2f".format(GamepadInput.leftStick.first, GamepadInput.leftStick.second),
+                    fontSize = 13.sp
+                )
+                Text(
+                    text = "O'ng stick: " + "%.2f, %.2f".format(GamepadInput.rightStick.first, GamepadInput.rightStick.second),
+                    fontSize = 13.sp
+                )
+                Text(
+                    text = "Triggerlar LT/RT: " + "%.2f, %.2f".format(GamepadInput.triggers.first, GamepadInput.triggers.second),
+                    fontSize = 13.sp
+                )
             }
         }
     }

@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,7 +91,7 @@ fun ProfilesScreen(state: AppState, notify: (String) -> Unit) {
             }
         }
 
-        Button(
+        AoiButton(
             onClick = {
                 newName = ""
                 newVersion = state.selectedVersion

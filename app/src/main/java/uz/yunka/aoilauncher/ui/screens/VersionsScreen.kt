@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -122,7 +124,7 @@ fun VersionsScreen(state: AppState) {
             ) {
                 loaderTabs.forEach { (id, label) ->
                     if (id == loader) {
-                        Button(onClick = { loader = id }, shape = RoundedCornerShape(14.dp)) {
+                        AoiButton(onClick = { loader = id }, shape = RoundedCornerShape(14.dp)) {
                             Text(text = label, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         }
                     } else {
@@ -136,7 +138,7 @@ fun VersionsScreen(state: AppState) {
 
         item {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = { showSnapshots = !showSnapshots }, shape = RoundedCornerShape(16.dp)) {
+                AoiButton(onClick = { showSnapshots = !showSnapshots }, shape = RoundedCornerShape(16.dp)) {
                     Icon(
                         imageVector = if (showSnapshots) Icons.Rounded.Science else Icons.Rounded.Flag,
                         contentDescription = null
@@ -172,7 +174,7 @@ fun VersionsScreen(state: AppState) {
 
         if (loader == "vanilla" || loader == "fabric" || loader == "quilt") {
             item {
-                Button(
+                AoiButton(
                     onClick = {
                         val v = versions.firstOrNull { it.id == state.mcVersion }
                         if (v == null) {

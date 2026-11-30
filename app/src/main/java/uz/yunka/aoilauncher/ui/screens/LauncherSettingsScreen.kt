@@ -31,10 +31,10 @@ fun LauncherSettingsScreen(state: AppState) {
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(text = "Bosh sahifa ko'rinishi", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                listOf("Yon karta", "Markaz").forEachIndexed { i, name ->
-                    val sel = i == state.homeLayout
+                listOf("Markaz").forEach { name ->
+                    val sel = true
                     Card(
-                        onClick = { state.updateHomeLayout(i) },
+                        onClick = { state.updateHomeLayout(1) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(

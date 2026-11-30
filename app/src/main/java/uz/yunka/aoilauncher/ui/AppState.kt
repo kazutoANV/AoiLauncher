@@ -314,7 +314,7 @@ class AppState(context: Context) {
         prefs.edit().putBoolean("ui_fullscreen", v).apply()
     }
 
-    var homeLayout by mutableStateOf(prefs.getInt("home_layout", 0))
+    var homeLayout by mutableStateOf(1)
         private set
 
     fun updateHomeLayout(i: Int) {

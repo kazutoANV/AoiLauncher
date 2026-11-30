@@ -13,6 +13,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.view.KeyEvent
+import android.view.MotionEvent
+import uz.yunka.aoilauncher.game.GamepadInput
 import uz.yunka.aoilauncher.ui.AppNavigation
 import uz.yunka.aoilauncher.ui.AppState
 import uz.yunka.aoilauncher.ui.SplashScreen
@@ -23,6 +26,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val state = AppState(this)
+        GamepadInput.isEnabled = { state.gamepadEnabled }
         setContent {
             AoiTheme(darkTheme = state.darkMode, palette = state.palette, customColor = state.customPrimary) {
                 Surface(
@@ -34,6 +38,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        GamepadInput.onKey(event) || super.dispatchKeyEvent(event)
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        GamepadInput.onMotion(event) || super.dispatchGenericMotionEvent(event)
 }
 
 @Composable

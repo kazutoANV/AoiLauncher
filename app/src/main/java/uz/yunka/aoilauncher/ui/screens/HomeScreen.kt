@@ -1,5 +1,7 @@
 package uz.yunka.aoilauncher.ui.screens
 
+import uz.yunka.aoilauncher.ui.theme.AoiButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -37,11 +39,7 @@ fun HomeScreen(
     onNavigate: (Destination) -> Unit,
     notify: (String) -> Unit
 ) {
-    if (state.homeLayout == 0) {
-        HomeSideLayout(state, onLaunch, onNavigate, notify)
-    } else {
-        HomeCenterLayout(state, onLaunch, onNavigate, notify)
-    }
+    HomeCenterLayout(state, onLaunch, onNavigate, notify)
 }
 
 @Composable
@@ -152,7 +150,7 @@ private fun HomeSideLayout(
                     }
                     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         VersionRow(state, onNavigate)
-                        Button(
+                        AoiButton(
                             onClick = onLaunch,
                             modifier = Modifier.fillMaxWidth().height(56.dp),
                             shape = RoundedCornerShape(20.dp)
@@ -213,7 +211,7 @@ private fun HomeCenterLayout(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 VersionRow(state, onNavigate)
-                Button(
+                AoiButton(
                     onClick = onLaunch,
                     modifier = Modifier.fillMaxWidth().height(60.dp),
                     shape = RoundedCornerShape(22.dp),
