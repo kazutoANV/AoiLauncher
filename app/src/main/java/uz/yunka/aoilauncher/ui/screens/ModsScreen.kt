@@ -149,7 +149,7 @@ fun ModsScreen(state: AppState, notify: (String) -> Unit) {
         item {
             AoiButton(
                 onClick = {
-                    if (query.isBlank()) return@Button
+                    if (query.isBlank()) return@AoiButton
                     scope.launch {
                         searching = true
                         ModManager.search(query.trim(), state.mcVersion, loader)

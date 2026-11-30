@@ -6,6 +6,7 @@ import com.google.gson.JsonParser
 import java.io.File
 import java.util.UUID
 import uz.yunka.aoilauncher.game.JavaRuntime
+import com.oracle.dalvik.VMLauncher
 
 /** Ishga tushirish buyrug'i: Java yo'li, JVM argumentlari, classpath va o'yin argumentlari. */
 data class LaunchSpec(
@@ -139,7 +140,7 @@ object LaunchCommand {
         Thread({
             runCatching {
                 logFile.writeText("JVM boshlanmoqda...\n${spec.describe()}\n")
-                val code = com.oracle.dalvik.VMLauncher.launchJVM(argv)
+                val code = VMLauncher.launchJVM(argv)
                 logFile.appendText("JVM tugadi, kod: $code\n")
             }.onFailure {
                 logFile.appendText("Xato: ${it}\n")
