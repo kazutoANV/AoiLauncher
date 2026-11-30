@@ -22,6 +22,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import uz.yunka.aoilauncher.game.McInstaller
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +42,9 @@ fun VersionsScreen(state: AppState) {
     var error by remember { mutableStateOf<String?>(null) }
     var showSnapshots by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableStateOf(0) }
+    var installing by remember { mutableStateOf(false) }
+    var installMsg by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(reloadKey) {
         loading = true
@@ -71,6 +77,32 @@ fun VersionsScreen(state: AppState) {
             IconButton(onClick = { reloadKey++ }) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Yangilash")
             }
+        }
+
+        Button(
+            onClick = {
+                val v = versions.firstOrNull { it.id == state.mcVersion }
+                if (v == null) {
+                    installMsg = "Avval versiya ro'yxatini yuklang"
+                } else {
+                    scope.launch {
+                        installing = true
+                        McInstaller.install(state.storageRoot, v.id, v.url) { installMsg = it }
+                            .onSuccess { installMsg = "${v.id} yuklandi" }
+                            .onFailure { installMsg = "Xato: ${it.message}" }
+                        installing = false
+                    }
+                }
+            },
+            enabled = !installing,
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text(text = if (installing) "Yuklanmoqda..." else "Tanlangan versiyani yuklash", fontSize = 14.sp)
+        }
+
+        installMsg?.let {
+            Text(text = it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         if (loading) {

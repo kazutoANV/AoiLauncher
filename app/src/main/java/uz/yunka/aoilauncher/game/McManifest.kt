@@ -11,7 +11,8 @@ import java.util.concurrent.TimeUnit
 data class McVersion(
     val id: String,
     val type: String,
-    val releaseTime: String
+    val releaseTime: String,
+    val url: String
 )
 
 /** Mojang rasmiy versiya manifesti (ochiq API). Bir kunlik kesh bilan. */
@@ -53,7 +54,8 @@ object McManifest {
             McVersion(
                 id = o.get("id").asString,
                 type = o.get("type").asString,
-                releaseTime = o.get("releaseTime").asString
+                releaseTime = o.get("releaseTime").asString,
+                url = o.get("url").asString
             )
         }
     }
