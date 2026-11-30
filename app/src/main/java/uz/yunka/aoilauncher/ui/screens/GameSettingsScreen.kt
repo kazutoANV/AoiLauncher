@@ -64,6 +64,7 @@ fun GameSettingsScreen(state: AppState) {
                 )
             }
         }
+        JavaRuntimeCard(state)
     }
 }
 

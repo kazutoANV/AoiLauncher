@@ -8,9 +8,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,19 +37,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import uz.yunka.aoilauncher.game.InstallProgress
-import uz.yunka.aoilauncher.game.McInstaller
-import uz.yunka.aoilauncher.game.McLoaderInstaller
+import uz.yunka.aoilauncher.game.InstallTasks
 import uz.yunka.aoilauncher.game.McManifest
 import uz.yunka.aoilauncher.game.McVersion
+import uz.yunka.aoilauncher.game.McLoaderInstaller
+import uz.yunka.aoilauncher.game.McInstaller
 import uz.yunka.aoilauncher.ui.AppState
 
 private val loaderTabs = listOf(
@@ -63,7 +74,7 @@ fun formatEta(sec: Long): String = when {
 
 @Composable
 fun VersionsScreen(state: AppState) {
-    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     var versions by remember { mutableStateOf<List<McVersion>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -72,9 +83,9 @@ fun VersionsScreen(state: AppState) {
     var loader by remember { mutableStateOf("vanilla") }
     var supported by remember { mutableStateOf<Set<String>?>(null) }
 
-    var installing by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf<InstallProgress?>(null) }
-    var installMsg by remember { mutableStateOf<String?>(null) }
+    val running = InstallTasks.running
+    val p: InstallProgress? = InstallTasks.progress
+    val msg: String? = InstallTasks.message
 
     LaunchedEffect(reloadKey) {
         loading = true
@@ -90,7 +101,7 @@ fun VersionsScreen(state: AppState) {
         if (loader == "fabric" || loader == "quilt") {
             McManifest.supportedGameVersions(loader)
                 .onSuccess { supported = it }
-                .onFailure { installMsg = "Loader ro'yxati xatosi: ${it.message}" }
+                .onFailure { InstallTasks.info("Loader ro'yxati xatosi: ${it.message}") }
         }
     }
 
@@ -124,15 +135,14 @@ fun VersionsScreen(state: AppState) {
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
-                    onClick = { showSnapshots = !showSnapshots },
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(text = if (showSnapshots) "🧪 Hammasi" else "🎯 Relizlar", fontSize = 14.sp)
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { showSnapshots = !showSnapshots }, shape = RoundedCornerShape(16.dp)) {
+                    Icon(
+                        imageVector = if (showSnapshots) Icons.Rounded.Science else Icons.Rounded.Flag,
+                        contentDescription = null
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = if (showSnapshots) "Hammasi" else "Relizlar", fontSize = 14.sp)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(onClick = { reloadKey++ }) {
@@ -148,12 +158,14 @@ fun VersionsScreen(state: AppState) {
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
                 ) {
-                    Text(
-                        text = "🛠️ ${loaderTabs.first { it.first == loader }.second} o'rnatuvchisi Java talab qiladi. " +
-                                "Bu funksiya keyingi bosqichda qo'shiladi.",
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Warning, contentDescription = null)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "${loaderTabs.first { it.first == loader }.second} o'rnatuvchisi Java talab qiladi. Keyingi bosqichda qo'shiladi.",
+                            fontSize = 13.sp
+                        )
+                    }
                 }
             }
         }
@@ -164,42 +176,36 @@ fun VersionsScreen(state: AppState) {
                     onClick = {
                         val v = versions.firstOrNull { it.id == state.mcVersion }
                         if (v == null) {
-                            installMsg = "⚠️ Avval versiya ro'yxatini yuklang"
+                            InstallTasks.info("Avval versiya ro'yxatini yuklang")
                         } else {
-                            scope.launch {
-                                installing = true
-                                installMsg = null
-                                progress = null
-                                val res: Result<String> = if (loader == "vanilla") {
-                                    McInstaller.install(state.storageRoot, v.id, v.url) { progress = it }
-                                        .map { v.id }
-                                } else {
-                                    McInstaller.install(state.storageRoot, v.id, v.url) { progress = it }
-                                        .mapCatching {
-                                            McLoaderInstaller.install(state.storageRoot, loader, v.id) { progress = it }
-                                                .getOrThrow()
-                                        }
-                                }
-                                res.onSuccess { installMsg = "✅ $it yuklandi" }
-                                    .onFailure { installMsg = "❌ Xato: ${it.message}" }
-                                installing = false
-                            }
+                            InstallTasks.start(
+                                ctx, state.storageRoot, v.id, v.url,
+                                if (loader == "vanilla") null else loader
+                            )
                         }
                     },
-                    enabled = !installing,
+                    enabled = !running,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
+                    Icon(
+                        imageVector = if (running) Icons.Rounded.HourglassEmpty else Icons.Rounded.Download,
+                        contentDescription = null
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (installing) "⏳ Yuklanmoqda..." else if (loader == "vanilla") "⬇️ Tanlangan versiyani yuklash" else "⬇️ ${loaderTabs.first { it.first == loader }.second} loaderni o'rnatish",
+                        text = when {
+                            running -> "Yuklanmoqda..."
+                            loader == "vanilla" -> "Tanlangan versiyani yuklash"
+                            else -> "${loaderTabs.first { it.first == loader }.second} loaderni o'rnatish"
+                        },
                         fontSize = 14.sp
                     )
                 }
             }
         }
 
-        val p = progress
-        if (installing && p != null) {
+        if (running && p != null) {
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -212,31 +218,56 @@ fun VersionsScreen(state: AppState) {
                     ) {
                         LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
                         if (p.total > 0) {
-                        Text(
-                            text = "📦 ${formatBytes(p.done)} / ${formatBytes(p.total)} · ${(p.fraction * 100).toInt()}%",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium
-                        )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Inventory2, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "${formatBytes(p.done)} / ${formatBytes(p.total)} · ${(p.fraction * 100).toInt()}%",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Speed, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "${formatBytes(p.bytesPerSec.toLong())}/s · qolgan ${formatEta(p.etaSec)}",
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Place, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "${p.stage}${if (p.file.isNotEmpty()) ": ${p.file}" else ""}",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
                         }
                         Text(
-                            text = "🚀 ${formatBytes(p.bytesPerSec.toLong())}/s · ⏱️ qolgan: ${formatEta(p.etaSec)}",
-                            fontSize = 13.sp,
+                            text = "Ilovadan chiqsangiz ham yuklash davom etadi.",
+                            fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "📍 ${p.stage}${if (p.file.isNotEmpty()) ": ${p.file}" else ""}",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
                         )
                     }
                 }
             }
         }
 
-        installMsg?.let { msg ->
+        msg?.let { text ->
             item {
-                Text(text = msg, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = if (text.startsWith("Xato") || text.contains("Avval")) Icons.Rounded.Error else Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = text, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
 
@@ -253,16 +284,14 @@ fun VersionsScreen(state: AppState) {
 
         error?.let { err ->
             item {
-                Text(text = "❌ $err", fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
+                Text(text = "Xato: $err", fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
             }
         }
 
         items(shown, key = { it.id }) { v ->
             val selected = v.id == state.mcVersion
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { state.updateMcVersion(v.id) },
+                modifier = Modifier.fillMaxWidth().clickable { state.updateMcVersion(v.id) },
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
@@ -281,11 +310,31 @@ fun VersionsScreen(state: AppState) {
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = v.id, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                        Text(
-                            text = "${if (v.type == "release") "🎯 Reliz" else "🧪 ${v.type}"} · 📅 ${v.releaseTime.take(10)}",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = if (v.type == "release") Icons.Rounded.Flag else Icons.Rounded.Science,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = if (v.type == "release") "Reliz" else v.type,
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Icon(
+                                imageVector = Icons.Rounded.CalendarMonth,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = v.releaseTime.take(10),
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }

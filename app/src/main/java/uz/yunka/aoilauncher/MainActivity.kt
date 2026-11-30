@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val state = AppState(this)
         setContent {
-            AoiTheme(darkTheme = state.darkMode, palette = state.palette) {
+            AoiTheme(darkTheme = state.darkMode, palette = state.palette, customColor = state.customPrimary) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

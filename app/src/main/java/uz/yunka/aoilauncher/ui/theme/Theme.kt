@@ -8,45 +8,21 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 
-val paletteNames = listOf("Yashil", "Sakura", "Okean")
+val paletteNames = listOf("Yashil", "Sakura", "Okean", "Maxsus")
 
-fun paletteColor(index: Int): Color = when (index) {
+fun paletteColor(index: Int, custom: Int): Color = when (index) {
     1 -> Color(0xFFE0609A)
     2 -> Color(0xFF2F7FC1)
+    3 -> Color(custom)
     else -> Color(0xFF1D9E75)
 }
 
-private fun containerColor(index: Int): Color = when (index) {
-    1 -> Color(0xFFFDE1EE)
-    2 -> Color(0xFFD6EAFB)
-    else -> Color(0xFF9FE1CB)
-}
-
-private fun onContainerColor(index: Int): Color = when (index) {
-    1 -> Color(0xFF7A1F4B)
-    2 -> Color(0xFF0D3E63)
-    else -> Color(0xFF0F6E56)
-}
-
-private fun darkPrimary(index: Int): Color = when (index) {
-    1 -> Color(0xFFF7A8CC)
-    2 -> Color(0xFF8FC4EE)
-    else -> Color(0xFF9FE1CB)
-}
-
-private fun darkContainer(index: Int): Color = when (index) {
-    1 -> Color(0xFF6B2D52)
-    2 -> Color(0xFF1E4F78)
-    else -> Color(0xFF0F6E56)
-}
-
-private fun darkOnContainer(index: Int): Color = when (index) {
-    1 -> Color(0xFFFDE1EE)
-    2 -> Color(0xFFD6EAFB)
-    else -> Color(0xFF9FE1CB)
-}
+private val Sakura = Color(0xFFF48FB8)
+private val Ink = Color(0xFF2E2640)
+private val MintBg = Color(0xFFF3FBF8)
 
 private val AppShapes = Shapes(
     small = RoundedCornerShape(12.dp),
@@ -58,17 +34,22 @@ private val AppShapes = Shapes(
 fun AoiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     palette: Int = 0,
+    customColor: Int = 0xFF7C4DFF.toInt(),
     content: @Composable () -> Unit
 ) {
+    val base = paletteColor(palette, customColor)
+    val white = Color.White
+    val black = Color.Black
+
     val colors = if (darkTheme) {
         darkColorScheme(
-            primary = darkPrimary(palette),
-            onPrimary = Color(0xFF0B2E22),
-            primaryContainer = darkContainer(palette),
-            onPrimaryContainer = darkOnContainer(palette),
-            secondary = Color(0xFFF48FB8),
-            onSecondary = Color(0xFF2E2640),
-            background = Color(0xFF2E2640),
+            primary = lerp(base, white, 0.45f),
+            onPrimary = lerp(base, black, 0.85f),
+            primaryContainer = lerp(base, black, 0.55f),
+            onPrimaryContainer = lerp(base, white, 0.8f),
+            secondary = Sakura,
+            onSecondary = Ink,
+            background = Ink,
             onBackground = Color(0xFFF5F0FA),
             surface = Color(0xFF332B45),
             onSurface = Color(0xFFF5F0FA),
@@ -77,26 +58,22 @@ fun AoiTheme(
         )
     } else {
         lightColorScheme(
-            primary = paletteColor(palette),
-            onPrimary = Color.White,
-            primaryContainer = containerColor(palette),
-            onPrimaryContainer = onContainerColor(palette),
-            secondary = Color(0xFFF48FB8),
-            onSecondary = Color.White,
+            primary = base,
+            onPrimary = white,
+            primaryContainer = lerp(base, white, 0.75f),
+            onPrimaryContainer = lerp(base, black, 0.55f),
+            secondary = Sakura,
+            onSecondary = white,
             secondaryContainer = Color(0xFFFDEBF4),
-            onSecondaryContainer = Color(0xFF2E2640),
-            background = Color(0xFFF3FBF8),
-            onBackground = Color(0xFF2E2640),
-            surface = Color.White,
-            onSurface = Color(0xFF2E2640),
+            onSecondaryContainer = Ink,
+            background = MintBg,
+            onBackground = Ink,
+            surface = white,
+            onSurface = Ink,
             surfaceVariant = Color(0xFFF0F7F4),
             onSurfaceVariant = Color(0xFF5B6B66)
         )
     }
 
-    MaterialTheme(
-        colorScheme = colors,
-        shapes = AppShapes,
-        content = content
-    )
+    MaterialTheme(colorScheme = colors, shapes = AppShapes, content = content)
 }

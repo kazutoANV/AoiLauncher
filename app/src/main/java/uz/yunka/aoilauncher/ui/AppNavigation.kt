@@ -198,7 +198,7 @@ fun AppNavigation(state: AppState) {
                     label = "screen",
                     modifier = Modifier.fillMaxSize()
                 ) { dest ->
-                    Box(modifier = Modifier.fillMaxSize().padding(bottom = 96.dp)) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         ScreenFor(dest, state, notify, { current = it })
                     }
                 }

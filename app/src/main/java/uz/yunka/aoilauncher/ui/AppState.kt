@@ -329,4 +329,12 @@ class AppState(context: Context) {
         mcVersion = v
         prefs.edit().putString("mc_version", v).apply()
     }
+
+    var customPrimary by mutableStateOf(prefs.getInt("custom_color", 0xFF7C4DFF.toInt()))
+        private set
+
+    fun updateCustomColor(argb: Int) {
+        customPrimary = argb
+        prefs.edit().putInt("custom_color", argb).apply()
+    }
 }
